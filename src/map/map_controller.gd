@@ -14,6 +14,8 @@ const TOWN_ENTER := 60.0
 const CAPITAL_ENTER := 80.0
 const EXPOSURE_LIMIT := 6.0    # seconds at 0 embers in mist before the mist wins
 const HUNTER_PUSHBACK := 420.0 # how far a won fight shoves the hunters back
+const ZOOM_MIN := 0.45         # zoomed out (see more of the map)
+const ZOOM_MAX := 2.0          # zoomed in
 
 var _cam: Camera2D
 var _hud: Label
@@ -21,7 +23,9 @@ var _buttons: VBoxContainer
 
 var _target: Vector2
 var _has_target: bool = false
-var _paused: bool = false        # true while a town panel is open
+var _paused: bool = false        # true while a town panel is open (modal)
+var _user_paused: bool = false   # true while the player has paused time
+var _time_scale: float = 1.0     # 1x / 2x / 3x overworld speed
 var _current_town: String = ""   # town we're currently standing in (avoid re-open)
 var _exposure: float = 0.0
 var _drain_accum: float = 0.0
@@ -65,12 +69,15 @@ func _setup_camera() -> void:
 
 func _process(delta: float) -> void:
 	var s := Run.state
-	if s.over or _paused:
+	if s.over:
 		return
-	_move_party(delta)
-	_move_hunter(delta)
-	_drain_in_mist(delta)
-	_check_arrivals()
+	# Time is frozen while a town panel is open or the player has paused.
+	if not (_paused or _user_paused):
+		var dt := delta * _time_scale
+		_move_party(dt)
+		_move_hunter(dt)
+		_drain_in_mist(dt)
+		_check_arrivals()
 	if _cam != null:
 		_cam.position = s.party_pos
 	_update_hud()
@@ -209,12 +216,43 @@ func _show_result() -> void:
 # --- Input -------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _paused or Run.state.over:
+	if Run.state.over:
 		return
-	if event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT:
-		_target = get_global_mouse_position()
-		_has_target = true
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_SPACE:
+				_user_paused = not _user_paused
+				_update_hud()
+			KEY_1:
+				_time_scale = 1.0
+			KEY_2:
+				_time_scale = 2.0
+			KEY_3:
+				_time_scale = 3.0
+			KEY_EQUAL, KEY_KP_ADD:
+				_zoom_by(1.15)
+			KEY_MINUS, KEY_KP_SUBTRACT:
+				_zoom_by(1.0 / 1.15)
+		return
+	if event is InputEventMouseButton and event.pressed:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				_zoom_by(1.1)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				_zoom_by(1.0 / 1.1)
+			MOUSE_BUTTON_LEFT:
+				# A course can be plotted while manually paused, but not while a
+				# town panel is open.
+				if not _paused:
+					_target = get_global_mouse_position()
+					_has_target = true
+
+
+func _zoom_by(factor: float) -> void:
+	if _cam == null:
+		return
+	var z: float = clampf(_cam.zoom.x * factor, ZOOM_MIN, ZOOM_MAX)
+	_cam.zoom = Vector2(z, z)
 
 
 # --- HUD & buttons -----------------------------------------------------------
@@ -239,7 +277,9 @@ func _update_hud() -> void:
 		text += "In the light — safe. "
 	else:
 		text += "In the mist — embers draining. "
-	text += "Hunters %dpx behind.\n[click] set course" % dist
+	var spd: String = "PAUSED" if _user_paused else "%dx" % int(_time_scale)
+	text += "Hunters %dpx behind.   [ %s ]\n" % [dist, spd]
+	text += "[click] set course   [space] pause   [1/2/3] speed   [wheel / +-] zoom"
 	_hud.text = text
 
 
