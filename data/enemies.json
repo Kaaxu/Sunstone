@@ -1,0 +1,32 @@
+{
+	"mist_crawler": {
+		"display_name": "Mist Crawler",
+		"role": "frontline",
+		"max_health": 18,
+		"attack": 5,
+		"attack_range": 1,
+		"move_range": 3,
+		"speed": 5,
+		"behavior": "chase"
+	},
+	"shade_stalker": {
+		"display_name": "Shade Stalker",
+		"role": "mid",
+		"max_health": 14,
+		"attack": 7,
+		"attack_range": 1,
+		"move_range": 5,
+		"speed": 9,
+		"behavior": "stalker"
+	},
+	"grasping_dark": {
+		"display_name": "Grasping Dark",
+		"role": "frontline",
+		"max_health": 30,
+		"attack": 9,
+		"attack_range": 1,
+		"move_range": 2,
+		"speed": 3,
+		"behavior": "brute"
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"warden": {
+		"display_name": "Warden",
+		"role": "frontline",
+		"max_health": 34,
+		"attack": 8,
+		"attack_range": 1,
+		"move_range": 3,
+		"speed": 4
+	},
+	"skirmisher": {
+		"display_name": "Skirmisher",
+		"role": "mid",
+		"max_health": 22,
+		"attack": 7,
+		"attack_range": 2,
+		"move_range": 4,
+		"speed": 6
+	},
+	"ranger": {
+		"display_name": "Ranger",
+		"role": "backline",
+		"max_health": 16,
+		"attack": 6,
+		"attack_range": 4,
+		"move_range": 3,
+		"speed": 8
+	}
+}

@@ -28,12 +28,32 @@ extract it anywhere, and run the `.exe`.
 
 ```
 Sunstone/
-├── project.godot           # Godot project config (window, renderer, main scene)
-├── main.tscn               # Entry scene
-├── main.gd                 # Entry script (placeholder game loop)
+├── project.godot           # Godot config (window, renderer, main scene, autoloads)
 ├── icon.svg                # App / window icon
-└── assets/                 # Images, sounds, fonts
+├── data/                   # Data-driven content (units.json, enemies.json, ...)
+├── docs/ROADMAP.md         # Build stages + open design questions
+├── scenes/                 # .tscn scenes (scenes/combat/combat.tscn is the entry)
+├── src/
+│   ├── core/               # Shared: Database autoload, run state (later)
+│   ├── data/               # Content schemas (UnitData)
+│   └── combat/             # Grid tactics (Grid, CombatUnit, CombatManager)
+└── assets/                 # Images, sounds, fonts (placeholder art for now)
 ```
+
+New combat content is authored by editing `data/*.json`, not by writing code.
+
+## How to play the current build (Stage 1 slice)
+
+Run the project (F5). You control a squad of three (left side) against three
+mist creatures (right). On your turn:
+
+- **Click** a highlighted (blue) cell to move; **click** a red-highlighted enemy
+  to attack it (must be in range).
+- Press **Space** to end the unit's turn.
+- Wipe out the enemies to win; press **R** to restart after a game over.
+
+Squares are placeholder art: **F**rontline / **M**id / **B**ackline, blue = you,
+red = enemy, number = HP.
 
 ## Steam
 
@@ -43,5 +63,6 @@ integration (achievements, cloud saves, overlay, Workshop) is planned via the
 
 ## Status
 
-Early scaffold: opens a 960×540 window and renders a placeholder pulsing
-sunstone. Gameplay to come.
+Vertical-slice **Stage 1** (grid combat skeleton) is in. See
+[docs/ROADMAP.md](docs/ROADMAP.md) for the staged build plan and the open design
+questions still to be answered.
