@@ -1,47 +1,47 @@
 # Sunstone
 
-A desktop game built in Python with [pygame-ce](https://pyga.me/).
+A 2D desktop game built with the [Godot Engine](https://godotengine.org/) (4.x),
+targeting a Steam release.
 
 ## Requirements
 
-- Python 3.11+
+- Godot Engine 4.x (standard / GDScript build — the non-.NET download)
 
-## Setup
+## Getting started
 
-```bash
-# Create and activate a virtual environment
-python -m venv .venv
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
+1. Install Godot 4.x (see below).
+2. Launch Godot, click **Import**, and select this folder's `project.godot`.
+3. Press **F5** (or the ▶ Play button) to run. Press **Esc** to quit.
 
-# Install dependencies
-pip install -r requirements.txt
+### Installing Godot on Windows
+
+Godot ships as a single portable executable — no admin installer required.
+
+```powershell
+winget install GodotEngine.GodotEngine
 ```
 
-## Run
-
-```bash
-python main.py
-```
-
-Press **Esc** or close the window to quit.
+Or download the ZIP directly from <https://godotengine.org/download/windows/>,
+extract it anywhere, and run the `.exe`.
 
 ## Project layout
 
 ```
 Sunstone/
-├── main.py                 # Entry point
-├── requirements.txt        # Python dependencies
-├── assets/                 # Images, sounds, fonts
-└── src/sunstone/
-    ├── settings.py         # Window size, FPS, colors, other constants
-    ├── game.py             # Game class + main loop
-    └── scenes/             # Screens / levels (menu, gameplay, ...)
+├── project.godot           # Godot project config (window, renderer, main scene)
+├── main.tscn               # Entry scene
+├── main.gd                 # Entry script (placeholder game loop)
+├── icon.svg                # App / window icon
+└── assets/                 # Images, sounds, fonts
 ```
+
+## Steam
+
+Godot exports native Windows/macOS/Linux builds out of the box. Steamworks
+integration (achievements, cloud saves, overlay, Workshop) is planned via the
+[GodotSteam](https://godotsteam.com/) addon.
 
 ## Status
 
-Early scaffold: opens a window and runs a 60 FPS game loop with a placeholder
-pulsing sunstone. Gameplay to come.
+Early scaffold: opens a 960×540 window and renders a placeholder pulsing
+sunstone. Gameplay to come.
