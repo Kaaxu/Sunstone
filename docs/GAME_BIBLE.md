@@ -490,22 +490,35 @@ Alternate campaigns and perspectives, once the first is complete:
 The question: **How much of the future are you willing to sacrifice to survive
 today?**
 
+**Tone (locked): bleak world, defiant heart.** The setting is dying and the cost
+is real (permadeath), but the act of carrying the warning is the hope. Mistborn-
+like — the darkness is genuine, heroism still matters. Not pure grimdark; not
+cozy. See §14.
+
 ## 12. Open Questions (parking lot) — DO NOT invent answers
 
-- Name for the kingdom, the capital, and the King.
+**Resolved** (see §14 for details):
+- ~~Name for the kingdom, the capital, and the King.~~ → Solenne / the Sunlands,
+  Meridia, King Aurel; frontier fort **Dawnhold**.
+- ~~What exactly is the physical message object.~~ → A carved **proof-relic**.
+- ~~Does the player carry a portable sunstone as the "ship"?~~ → The party carries
+  **embers** (portable light); the *message* is a separate relic.
+- ~~Tone target.~~ → Bleak world, defiant heart.
+- ~~What counts toward the "belief" meta-meter.~~ → **Delivered warnings only**;
+  other progression comes from event/sidequest unlocks.
+
+**Still open:**
 - What relights the Heartstone, and is relighting it the right thing to do?
-- What exactly is the physical message object (sunstone shard, carved relic)?
 - How is the King the linchpin, specifically (strongest sunblessed, or sole anchor
   of the Heartstone)?
-- Does the player carry a portable sunstone as the "ship"?
-- Tone target: grim and tragic, or hopeful-against-the-dark?
 - How many Tier 1 legends vs Tier 2 bench for the first build?
-- What exactly counts toward the "belief" meta-meter (clears, distance survived,
-  delivered warnings)?
 - Which squads get marquee unique starts beyond King's Guard, and what is each
   one's one-line objective?
 - One shared kingdom map with varied start/goal nodes, or bespoke maps per marquee
   squad? (Start shared/cheap.)
+- **Relic-vs-belief reconciliation:** if the relic is undeniable proof, why must
+  belief accumulate? And what does "delivering a warning" mean relative to the
+  run's win condition (reach the capital vs reach the King)? See §14.
 
 ## 13. Production & Build Plan (read this first if you are implementing)
 
@@ -573,3 +586,33 @@ resource economy.
 **Scope warning.** This is honestly a multi-year project at full scope. That is
 fine, but it makes slice-first non-negotiable. Every stage should be playable.
 Scope, not idea quality, is what kills projects like this.
+
+## 14. Canon Decisions (locked)
+
+Design decisions resolving items from §12. Most recent first.
+
+### 2026-08-03 — first world-decisions pass
+
+- **Tone:** Bleak world, defiant heart. Dying setting, real cost (permadeath),
+  but carrying the warning is the hope. Mistborn-like — darkness genuine,
+  heroism still matters. Not grimdark, not cozy.
+- **The message object:** A **carved relic** bearing the warning — proof of
+  authenticity only the true warning could carry. NOT a sunstone shard; the
+  message is decoupled from the light economy. The party still carries **embers**
+  as portable light (this is the §12 "portable sunstone as ship"), but the
+  *message* is a separate relic they guard and must keep with a living bearer.
+- **Belief meta-meter:** Advances **only on delivered warnings** — not distance
+  or failure. Other progression comes from **FTL-style events / sidequests** that
+  unlock new squad configurations, zones, and characters, so exploration and
+  partial runs still yield progress (just not belief). This refines §7b rule 2:
+  "progress counts" now lives in the event-unlock layer, not a belief drip.
+- **Names (canon):**
+  - Kingdom / realm: **Solenne** (formal), colloquially **the Sunlands** (the lit
+    living lands).
+  - Capital: **Meridia** — the center; the Heartstone sits here.
+  - King: **King Aurel**.
+  - The player's frontier fortress (falls in the premise): **Dawnhold**.
+
+**Open threads from this pass (moved to §12):** how a proof-relic coexists with a
+*slow* belief arc, and what "a delivery" means versus the run's win condition
+(reaching the capital to build belief vs reaching the King to win the campaign).

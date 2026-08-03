@@ -79,19 +79,21 @@ never breadth on an unproven core.
 Enemy variety first → resource-cost depth second → synergy-over-numbers third →
 gear/levels last. Do not lean on leveling/gear for freshness.
 
-## Open questions — DO NOT invent answers (Bible §12)
-These are deliberately unresolved. Flag them; don't paper over them in code.
-- Names for the kingdom, capital, and King.
+## Open questions — DO NOT invent answers (Bible §12 / §14)
+Canon decisions now live in Bible §14. Resolved so far: tone (bleak world,
+defiant heart), message = carved proof-relic, embers = the carried light, belief
+= delivered warnings only (other progression via event unlocks), names (Solenne /
+the Sunlands, capital Meridia, King Aurel, frontier fort Dawnhold).
+
+Still open — flag, don't paper over in code:
 - What relights the Heartstone — and is relighting it even right?
-- What exactly is the physical message object (sunstone shard? carved relic?).
 - How is the King the linchpin, specifically (strongest sunblessed vs sole anchor)?
-- Does the player carry a portable sunstone as the "ship"?
-- Tone target: grim-and-tragic vs hopeful-against-the-dark.
 - Tier 1 legends vs Tier 2 bench counts for the first build.
-- What counts toward the "belief" meta-meter (clears / distance / delivered warnings).
 - Which squads get marquee unique starts beyond King's Guard, and each one's
   one-line objective.
 - One shared kingdom map vs bespoke maps per marquee squad (start shared/cheap).
+- Relic-vs-belief reconciliation, and what "a delivery" means vs the win
+  condition (reach the capital to build belief vs reach the King to win).
 
 Placeholder content used in the slice (Warden/Skirmisher/Ranger, the three mist
 enemies, all stat values) is **programmer-art data**, not canon. Real roster and

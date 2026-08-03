@@ -2,7 +2,7 @@
 	"world_size": [2400, 1400],
 	"party_start": [200, 720],
 	"hunter_start": [60, 720],
-	"capital": { "pos": [2260, 700], "label": "The Capital", "light": 190 },
+	"capital": { "pos": [2260, 700], "label": "Meridia", "light": 190 },
 	"towns": [
 		{ "id": "village", "label": "Abandoned Village", "pos": [720, 480],
 			"light": 150, "deal": "generous",
