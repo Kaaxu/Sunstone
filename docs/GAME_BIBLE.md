@@ -374,34 +374,34 @@ work. Each special-start squad needs its own one-line reason-for-being so
 objectives stay coherent. These marquee squads are the bridge to the §10 alternate
 campaigns.
 
-**The belief meta-arc (the narrative spine, Hades-inspired but distinct).** The
-metaprogression is diegetic: over many runs the capital slowly comes to BELIEVE
-the warning, and belief is what unlocks better squads. This makes every unlock a
-story beat and answers "why would the capital commit the King's Guard?" — because
-you convinced them.
+**The Alarm meta-arc (the narrative spine, Hades-inspired but distinct).** The
+meter is **Alarm** (renamed from "belief" — that word is reserved for the world's
+religion; see §14). The metaprogression is diegetic: over many runs the capital
+is slowly roused to credit the warning, and Alarm is what unlocks better squads.
+This makes every unlock a story beat and answers "why would the capital commit
+the King's Guard?" — because the warnings finally moved them.
 
-How belief actually accumulates: not one hero convincing them, but volume of
+How Alarm actually accumulates: not one hero convincing them, but volume of
 corroboration. More and more messengers arrive from more and more surrounding
 forts, all carrying the same warning, until the sheer weight of independent
-reports breaks the capital's disbelief. One fort crying wolf is ignorable; a dozen
+reports breaks the capital's doubt. One fort crying wolf is ignorable; a dozen
 forts all sending riders is a pattern they can't dismiss. This fits the "one of
 many messengers" premise exactly — each run is another rider adding to the pile.
 
-- Early: you're one voice among a frontier nobody believes. Warnings get
-  dismissed.
+- Early: you're one voice among a frontier nobody heeds. Warnings get dismissed.
 - Middle: reports pile up from many forts; the capital starts dispatching real
   squads (Soldiers, Knights).
 - Late: the corroboration is undeniable and the capital commits the King's Guard
   itself — the payoff of the whole meta-arc.
 
-Two rules to keep the belief arc healthy:
-1. **Always move the needle.** Like Hades' per-run story drips, belief must be
+Two rules to keep the Alarm arc healthy:
+1. **Always move the needle.** Like Hades' per-run story drips, progress must be
    visible incrementally — slightly different dialogue, a more receptive council,
-   a rumor — so the player always sees progress before a full squad unlocks.
+   a rumor — so the player always sees it before a full squad unlocks.
    "Doesn't do much early" must not mean "feels like nothing."
-2. **Progress counts, not just wins.** How far a messenger gets should feed
-   belief, so even a run that doesn't fully succeed moves the needle. This keeps
-   failure meaningful and fits the fiction.
+2. **Progress counts, not just wins.** Alarm itself advances only on delivered
+   warnings (§14), but partial/failed runs must still visibly move the world via
+   event/sidequest unlocks — so failure stays meaningful and fits the fiction.
 
 Known risk: pure unlock-based meta can feel like "slightly different ships
 repeating a short trip" (a real FTL criticism). The fix is NOT power creep — it's
@@ -504,8 +504,9 @@ cozy. See §14.
 - ~~Does the player carry a portable sunstone as the "ship"?~~ → The party carries
   **embers** (portable light); the *message* is a separate relic.
 - ~~Tone target.~~ → Bleak world, defiant heart.
-- ~~What counts toward the "belief" meta-meter.~~ → **Delivered warnings only**;
-  other progression comes from event/sidequest unlocks.
+- ~~What counts toward the meta-meter (now **Alarm**, not "belief").~~ →
+  **Delivered warnings only**; other progression comes from event/sidequest
+  unlocks.
 
 **Still open:**
 - What relights the Heartstone, and is relighting it the right thing to do?
@@ -516,8 +517,8 @@ cozy. See §14.
   one's one-line objective?
 - One shared kingdom map with varied start/goal nodes, or bespoke maps per marquee
   squad? (Start shared/cheap.)
-- ~~Relic-vs-belief reconciliation / delivery-vs-win.~~ → RESOLVED (§14): belief
-  spine — deliver to Meridia to build belief, reach King Aurel (gated by belief)
+- ~~Relic-vs-Alarm reconciliation / delivery-vs-win.~~ → RESOLVED (§14): Alarm
+  spine — deliver to Meridia to raise Alarm, reach King Aurel (gated by Alarm)
   to win; the relic authenticates, corroboration convinces.
 
 ## 13. Production & Build Plan (read this first if you are implementing)
@@ -601,11 +602,15 @@ Design decisions resolving items from §12. Most recent first.
   message is decoupled from the light economy. The party still carries **embers**
   as portable light (this is the §12 "portable sunstone as ship"), but the
   *message* is a separate relic they guard and must keep with a living bearer.
-- **Belief meta-meter:** Advances **only on delivered warnings** — not distance
-  or failure. Other progression comes from **FTL-style events / sidequests** that
-  unlock new squad configurations, zones, and characters, so exploration and
-  partial runs still yield progress (just not belief). This refines §7b rule 2:
-  "progress counts" now lives in the event-unlock layer, not a belief drip.
+- **Alarm** (the meta-meter — renamed from "belief"; the §7b "belief meta-arc"
+  is the **Alarm** meter): the capital being roused to act as warnings mount.
+  Advances **only on delivered warnings** — not distance or failure. Other
+  progression comes from **FTL-style events / sidequests** that unlock new squad
+  configurations, zones, and characters, so exploration and partial runs still
+  yield progress (just not Alarm). Refines §7b rule 2: "progress counts" now
+  lives in the event-unlock layer, not an Alarm drip.
+  - **"Belief" is reserved** for the world's religion/faith flavor (there will be
+    a faith of the sun in Solenne), so it must NOT be used for this meter.
 - **Names (canon):**
   - Kingdom / realm: **Solenne** (formal), colloquially **the Sunlands** (the lit
     living lands).
@@ -613,12 +618,12 @@ Design decisions resolving items from §12. Most recent first.
   - King: **King Aurel**.
   - The player's frontier fortress (falls in the premise): **Dawnhold**.
 
-- **Campaign shape (belief spine):** Each run's objective is to carry a warning
-  to the **capital, Meridia**. A successful delivery raises **belief** (the meta
-  spine) and unlocks better squads. The **campaign is won** only once belief is
+- **Campaign shape (Alarm spine):** Each run's objective is to carry a warning
+  to the **capital, Meridia**. A successful delivery raises **Alarm** (the meta
+  spine) and unlocks better squads. The **campaign is won** only once Alarm is
   high enough to reach **King Aurel** on his march and turn him back — the finale,
   not a per-run event. This resolves both tensions: the relic *authenticates* a
   warning (it isn't a hoax), but one fallen fort is still dismissible, so it takes
   **many corroborating deliveries** before the kingdom will act on recalling its
   King. The relic proves; the volume convinces. ("Delivery" = reach Meridia;
-  "win" = reach the King, gated by belief.)
+  "win" = reach the King, gated by Alarm.)

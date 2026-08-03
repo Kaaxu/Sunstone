@@ -64,7 +64,7 @@ per playtest feedback** from a linear node line to Highfleet-flavoured free-roam
   wandering/encounter nodes beyond the hunter, richer town situations.
 
 **With Stage 3, the vertical slice is complete.** Next steps expand *within* the
-proven loop (more enemies/behaviors, abilities, events, the belief meta-arc),
+proven loop (more enemies/behaviors, abilities, events, the Alarm meta-arc),
 never breadth on an unproven core.
 
 ## Architecture principles (holding to these)
@@ -81,9 +81,12 @@ gear/levels last. Do not lean on leveling/gear for freshness.
 
 ## Open questions — DO NOT invent answers (Bible §12 / §14)
 Canon decisions now live in Bible §14. Resolved so far: tone (bleak world,
-defiant heart), message = carved proof-relic, embers = the carried light, belief
-= delivered warnings only (other progression via event unlocks), names (Solenne /
-the Sunlands, capital Meridia, King Aurel, frontier fort Dawnhold).
+defiant heart), message = carved proof-relic, embers = the carried light, **Alarm**
+(the meta-meter, renamed from "belief" — reserved for the religion) = delivered
+warnings only (other progression via event unlocks), names (Solenne / the
+Sunlands, capital Meridia, King Aurel, frontier fort Dawnhold), and the Alarm
+spine (deliver to Meridia to raise Alarm; win by reaching King Aurel, gated by
+Alarm).
 
 Still open — flag, don't paper over in code:
 - What relights the Heartstone — and is relighting it even right?
@@ -92,8 +95,8 @@ Still open — flag, don't paper over in code:
 - Which squads get marquee unique starts beyond King's Guard, and each one's
   one-line objective.
 - One shared kingdom map vs bespoke maps per marquee squad (start shared/cheap).
-- Relic-vs-belief reconciliation, and what "a delivery" means vs the win
-  condition (reach the capital to build belief vs reach the King to win).
+  (The relic-vs-Alarm reconciliation and delivery-vs-win are resolved — see the
+  Alarm spine above and Bible §14.)
 
 Placeholder content used in the slice (Warden/Skirmisher/Ranger, the three mist
 enemies, all stat values) is **programmer-art data**, not canon. Real roster and
