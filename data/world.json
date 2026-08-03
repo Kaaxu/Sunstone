@@ -1,0 +1,17 @@
+{
+	"world_size": [2400, 1400],
+	"party_start": [200, 720],
+	"hunter_start": [60, 720],
+	"capital": { "pos": [2260, 700], "label": "The Capital", "light": 190 },
+	"towns": [
+		{ "id": "village", "label": "Abandoned Village", "pos": [720, 480],
+			"light": 150, "deal": "generous",
+			"desc": "A great sunstone still burns here - for now." },
+		{ "id": "keep", "label": "Border Keep", "pos": [1220, 980],
+			"light": 145, "deal": "proud",
+			"desc": "Wary soldiers guard a proud stone." },
+		{ "id": "waystation", "label": "Ash Waystation", "pos": [1720, 430],
+			"light": 135, "deal": "desperate",
+			"desc": "Half-starved refugees huddle by a dying stone." }
+	]
+}

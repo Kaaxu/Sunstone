@@ -1,21 +1,30 @@
 extends Node2D
-## The travel map: the between-combat layer that strings encounters into a run.
-## Reads/writes the shared Run.state. Launches combat by switching scenes;
-## combat writes its result back and returns here (see CombatManager).
-##
-## Route choice (Bible §6): Mist route burns Charge but keeps you ahead; Safe
-## route spares Charge but lets the hunters gain ground. Linger and they catch
-## you — the Highfleet "keep moving or die" clock, on FTL-style nodes.
+## The free-roam travel map (Stage 3 v2): Highfleet-flavoured continuous movement
+## on FTL-cheap terms. Click to move the party across a mist-covered map; towns
+## and the capital are safe light-circles, and the dark between them drains your
+## embers. The hunters close in real space and, on catching you, trigger a fight
+## (not a game over). Reads/writes the shared Run.state; launches combat by
+## switching scenes (see CombatManager), which returns here when done.
 
-const MIST_TRAVEL_DRAIN := 3   # Charge lost taking the fast mist route
-const TITHE_CHARGE := 5        # Charge gained from a town tithe
+const PARTY_SPEED := 135.0     # world units / second
+const HUNTER_SPEED := 94.0     # slower than you: outrun it on straight lines
+const EMBER_DRAIN := 0.55      # embers lost per second while in the mist
+const CATCH_DIST := 44.0
+const TOWN_ENTER := 60.0
+const CAPITAL_ENTER := 80.0
+const EXPOSURE_LIMIT := 6.0    # seconds at 0 embers in mist before the mist wins
+const HUNTER_PUSHBACK := 420.0 # how far a won fight shoves the hunters back
 
-const NODE_SPACING := 180.0
-const NODE_Y := 210.0
-const NODE_X0 := 90.0
-
+var _cam: Camera2D
 var _hud: Label
 var _buttons: VBoxContainer
+
+var _target: Vector2
+var _has_target: bool = false
+var _paused: bool = false        # true while a town panel is open
+var _current_town: String = ""   # town we're currently standing in (avoid re-open)
+var _exposure: float = 0.0
+var _drain_accum: float = 0.0
 
 
 func _ready() -> void:
@@ -23,7 +32,13 @@ func _ready() -> void:
 		Run.new_run()
 	_setup_ui()
 	_setup_camera()
-	_render()
+	var s := Run.state
+	_target = s.party_pos
+	_update_hud()
+	queue_redraw()
+	if s.over:
+		set_process(false)
+		_show_result()
 
 
 func _setup_ui() -> void:
@@ -34,125 +49,205 @@ func _setup_ui() -> void:
 	_hud.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8))
 	layer.add_child(_hud)
 	_buttons = VBoxContainer.new()
-	_buttons.position = Vector2(16, 320)
+	_buttons.position = Vector2(16, 360)
 	_buttons.add_theme_constant_override("separation", 8)
 	layer.add_child(_buttons)
 
 
 func _setup_camera() -> void:
-	var cam := Camera2D.new()
-	var span: int = max(1, Run.state.nodes.size() - 1)
-	cam.position = Vector2(NODE_X0 + span * NODE_SPACING / 2.0, NODE_Y)
-	add_child(cam)
-	cam.make_current()
+	_cam = Camera2D.new()
+	_cam.position = Run.state.party_pos
+	add_child(_cam)
+	_cam.make_current()
 
 
-# --- Flow --------------------------------------------------------------------
+# --- Main loop ---------------------------------------------------------------
 
-func _render() -> void:
+func _process(delta: float) -> void:
 	var s := Run.state
-	_update_hud()
-	_clear_buttons()
-	queue_redraw()
-	if s.over:
-		_show_result()
+	if s.over or _paused:
 		return
-	var node: Dictionary = s.nodes[s.current_index]
-	if node.get("type", "") == "capital":
-		s.over = true
-		s.won = true
-		s.message = "The warning reaches the King. He turns back from the trap."
-		_render()
-		return
-	# An unresolved node needs to be handled before we can move on.
-	if s.resolved_index < s.current_index:
-		_resolve_node(node)
-		return
-	# Resolved: offer travel to the next node.
-	if s.current_index + 1 < s.nodes.size():
-		var nxt: Dictionary = s.nodes[s.current_index + 1]
-		_add_button("Mist route  →  %s   (−%d Charge, stay ahead)"
-				% [nxt.get("label", "?"), MIST_TRAVEL_DRAIN], _travel.bind(true))
-		_add_button("Safe route  →  %s   (hunters gain ground)"
-				% nxt.get("label", "?"), _travel.bind(false))
-
-
-func _resolve_node(node: Dictionary) -> void:
-	match node.get("type", ""):
-		"combat":
-			get_tree().change_scene_to_file("res://scenes/combat/combat.tscn")
-		"town":
-			_open_town()
-		_:
-			Run.state.resolved_index = Run.state.current_index
-			_render()
-
-
-func _travel(mist: bool) -> void:
-	var s := Run.state
-	s.current_index += 1
-	if mist:
-		s.charge = max(0, s.charge - MIST_TRAVEL_DRAIN)
-		s.pursuer_index += 1
-	else:
-		s.pursuer_index += 2
-	if s.pursuer_index >= s.current_index:
-		s.over = true
-		s.won = false
-		s.message = "The hunters run you down in the mist. The warning is lost."
-	_render()
-
-
-func _open_town() -> void:
-	_clear_buttons()
+	_move_party(delta)
+	_move_hunter(delta)
+	_drain_in_mist(delta)
+	_check_arrivals()
+	if _cam != null:
+		_cam.position = s.party_pos
 	_update_hud()
 	queue_redraw()
-	var s := Run.state
-	_add_button("Tithe: a local offers years  (+%d Charge, hunters gain ground)"
-			% TITHE_CHARGE, _town_tithe)
-	_add_button("Move on  (spend nothing)", _town_leave)
 
 
-func _town_tithe() -> void:
+func _move_party(delta: float) -> void:
+	if not _has_target:
+		return
 	var s := Run.state
-	s.charge = min(s.max_charge, s.charge + TITHE_CHARGE)
-	s.pursuer_index += 1  # lingering costs ground
-	s.resolved_index = s.current_index
-	if s.pursuer_index >= s.current_index:
-		s.over = true
-		s.won = false
-		s.message = "You lingered too long. The hunters close in."
-	_render()
+	s.party_pos = s.party_pos.move_toward(_target, PARTY_SPEED * delta)
+	if s.party_pos.distance_to(_target) < 1.0:
+		_has_target = false
+
+
+func _move_hunter(delta: float) -> void:
+	var s := Run.state
+	s.hunter_pos = s.hunter_pos.move_toward(s.party_pos, HUNTER_SPEED * delta)
+	if s.hunter_pos.distance_to(s.party_pos) <= CATCH_DIST:
+		_trigger_catch()
+
+
+func _drain_in_mist(delta: float) -> void:
+	var s := Run.state
+	if _in_light(s.party_pos):
+		_exposure = 0.0
+		return
+	_drain_accum += EMBER_DRAIN * delta
+	while _drain_accum >= 1.0 and s.embers > 0:
+		s.embers -= 1
+		_drain_accum -= 1.0
+	if s.embers <= 0:
+		_exposure += delta
+		if _exposure >= EXPOSURE_LIMIT:
+			_lose("The embers gutter out. The mist gets in, and the squad is lost.")
+
+
+func _check_arrivals() -> void:
+	var s := Run.state
+	if s.party_pos.distance_to(s.capital.get("pos", Vector2.ZERO)) < CAPITAL_ENTER:
+		_win()
+		return
+	var inside := ""
+	for t: Dictionary in s.towns:
+		if s.party_pos.distance_to(t.get("pos", Vector2.ZERO)) < TOWN_ENTER:
+			inside = t.get("id", "")
+			if _current_town != inside:
+				_open_town(t)
+			break
+	_current_town = inside
+
+
+# --- Combat hand-off ---------------------------------------------------------
+
+func _trigger_catch() -> void:
+	var s := Run.state
+	s.pending_enemies = ["shade_stalker", "mist_crawler"]
+	if s.hunted:
+		s.pending_enemies.append("grasping_dark")  # harder once you're hunted
+	get_tree().change_scene_to_file("res://scenes/combat/combat.tscn")
+
+
+# --- Towns -------------------------------------------------------------------
+
+func _open_town(town: Dictionary) -> void:
+	_paused = true
+	_has_target = false
+	_clear_buttons()
+	match town.get("deal", "proud"):
+		"generous":
+			_add_button("Recharge at the great sunstone  (+8 embers)",
+					_town_embers.bind(8))
+		"desperate":
+			_add_button("Take what they can spare  (+2 embers)", _town_embers.bind(2))
+			if not town.get("recruited", false):
+				_add_button("A survivor joins you  (recruit)", _town_recruit.bind(town))
+		_:  # proud
+			_add_button("Buy a little light  (+3 embers)", _town_embers.bind(3))
+	_add_button("Leave", _town_leave)
+	_update_hud()
+	queue_redraw()
+
+
+func _town_embers(amount: int) -> void:
+	var s := Run.state
+	s.embers = min(s.max_embers, s.embers + amount)
+	_town_leave()
+
+
+func _town_recruit(town: Dictionary) -> void:
+	var s := Run.state
+	var d := Database.get_unit("footman")
+	if d != null:
+		s.roster.append({"id": "footman", "max_health": d.max_health})
+	town["recruited"] = true
+	_town_leave()
 
 
 func _town_leave() -> void:
-	Run.state.resolved_index = Run.state.current_index
-	_render()
+	_paused = false
+	_clear_buttons()
+	_update_hud()
+	queue_redraw()
+
+
+# --- End states --------------------------------------------------------------
+
+func _win() -> void:
+	var s := Run.state
+	s.over = true
+	s.won = true
+	s.message = "The warning reaches the King. He turns back from the trap."
+	set_process(false)
+	_show_result()
+
+
+func _lose(msg: String) -> void:
+	var s := Run.state
+	s.over = true
+	s.won = false
+	s.message = msg
+	set_process(false)
+	_show_result()
 
 
 func _show_result() -> void:
+	_paused = true
 	_clear_buttons()
 	_add_button("New run", func() -> void:
 		Run.new_run()
 		get_tree().reload_current_scene())
+	_update_hud()
+	queue_redraw()
+
+
+# --- Input -------------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _paused or Run.state.over:
+		return
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		_target = get_global_mouse_position()
+		_has_target = true
 
 
 # --- HUD & buttons -----------------------------------------------------------
 
 func _update_hud() -> void:
+	if _hud == null:
+		return
 	var s := Run.state
-	var here: String = s.nodes[s.current_index].get("label", "?") if not s.over else "—"
-	var roster_bits := PackedStringArray()
-	for m: Dictionary in s.roster:
-		roster_bits.append("%s(%d)" % [m.get("id", "?"), m.get("max_health", 0)])
-	var lead: int = s.current_index - s.pursuer_index
 	var text := "SUNSTONE — the road to the capital\n"
-	text += "Charge %d/%d      Squad: %s\n" % [s.charge, s.max_charge, ", ".join(roster_bits)]
+	text += "Embers %d/%d      Squad: %d" % [s.embers, s.max_embers, s.roster.size()]
+	if s.hunted:
+		text += "      [HUNTED]"
+	text += "\n"
 	if s.over:
 		text += "\n%s" % s.message
+		_hud.text = text
+		return
+	var dist := int(s.party_pos.distance_to(s.hunter_pos))
+	if _paused and _current_town != "":
+		text += "At %s. " % _town_label(_current_town)
+	elif _in_light(s.party_pos):
+		text += "In the light — safe. "
 	else:
-		text += "At: %s      Hunters: %d node(s) behind" % [here, max(0, lead)]
+		text += "In the mist — embers draining. "
+	text += "Hunters %dpx behind.\n[click] set course" % dist
 	_hud.text = text
+
+
+func _town_label(id: String) -> String:
+	for t: Dictionary in Run.state.towns:
+		if t.get("id", "") == id:
+			return t.get("label", id)
+	return id
 
 
 func _add_button(text: String, cb: Callable) -> void:
@@ -167,42 +262,52 @@ func _clear_buttons() -> void:
 		c.queue_free()
 
 
-# --- Map drawing -------------------------------------------------------------
+# --- Helpers & drawing -------------------------------------------------------
 
-func _node_pos(i: int) -> Vector2:
-	return Vector2(NODE_X0 + i * NODE_SPACING, NODE_Y)
+func _in_light(pos: Vector2) -> bool:
+	var s := Run.state
+	if pos.distance_to(s.capital.get("pos", Vector2.ZERO)) < float(s.capital.get("light", 0.0)):
+		return true
+	for t: Dictionary in s.towns:
+		if pos.distance_to(t.get("pos", Vector2.ZERO)) < float(t.get("light", 0.0)):
+			return true
+	return false
 
 
 func _draw() -> void:
 	var s := Run.state
-	# Edges.
-	for i in range(s.nodes.size() - 1):
-		draw_line(_node_pos(i), _node_pos(i + 1), Color(0.3, 0.28, 0.36), 2.0)
-
 	var font := ThemeDB.fallback_font
-	for i in s.nodes.size():
-		var p := _node_pos(i)
-		var node: Dictionary = s.nodes[i]
-		draw_circle(p, 22.0, _node_color(node.get("type", "")))
-		if i == s.current_index and not s.over:
-			draw_arc(p, 30.0, 0.0, TAU, 32, Color(1.0, 0.69, 0.23), 3.0)
-		draw_string(font, p + Vector2(-70, 46), node.get("label", "?"),
-				HORIZONTAL_ALIGNMENT_CENTER, 140, 14, Color(0.85, 0.82, 0.9))
 
-	# Pursuer marker (clamped onto the visible line).
+	# Mist covers everything; the light-circles carve out safe ground.
+	draw_rect(Rect2(Vector2.ZERO, s.world_size), Color(0.06, 0.05, 0.09), true)
+	for t: Dictionary in s.towns:
+		draw_circle(t.get("pos"), float(t.get("light")), Color(0.20, 0.17, 0.13))
+	draw_circle(s.capital.get("pos"), float(s.capital.get("light", 0.0)),
+			Color(0.28, 0.22, 0.12))
+
+	# Capital.
+	var cap: Vector2 = s.capital.get("pos", Vector2.ZERO)
+	draw_circle(cap, 20.0, Color(0.9, 0.7, 0.25))
+	draw_string(font, cap + Vector2(-70, 40), s.capital.get("label", "Capital"),
+			HORIZONTAL_ALIGNMENT_CENTER, 140, 16, Color(0.95, 0.85, 0.5))
+
+	# Towns.
+	for t: Dictionary in s.towns:
+		var p: Vector2 = t.get("pos")
+		draw_circle(p, 14.0, Color(0.6, 0.55, 0.3))
+		draw_string(font, p + Vector2(-80, 32), t.get("label", "Town"),
+				HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(0.85, 0.82, 0.6))
+
+	# Course line.
+	if _has_target and not s.over:
+		draw_line(s.party_pos, _target, Color(0.5, 0.6, 0.8, 0.5), 2.0)
+
+	# Hunters.
 	if not s.over:
-		var pi: int = clampi(s.pursuer_index, 0, s.nodes.size() - 1)
-		var pp := _node_pos(pi) + Vector2(0, -40)
-		draw_string(font, pp + Vector2(-30, 0), "hunters", HORIZONTAL_ALIGNMENT_CENTER,
-				60, 13, Color(0.85, 0.3, 0.3))
-		draw_line(pp + Vector2(0, 6), _node_pos(pi) + Vector2(0, -22),
-				Color(0.7, 0.25, 0.25), 2.0)
+		draw_circle(s.hunter_pos, 13.0, Color(0.75, 0.2, 0.22))
+		draw_string(font, s.hunter_pos + Vector2(-30, -20), "hunters",
+				HORIZONTAL_ALIGNMENT_CENTER, 60, 13, Color(0.85, 0.35, 0.35))
 
-
-func _node_color(type: String) -> Color:
-	match type:
-		"start": return Color(0.4, 0.55, 0.7)
-		"combat": return Color(0.6, 0.3, 0.32)
-		"town": return Color(0.55, 0.5, 0.3)
-		"capital": return Color(0.85, 0.65, 0.25)
-		_: return Color(0.4, 0.4, 0.45)
+	# Party.
+	draw_circle(s.party_pos, 15.0, Color(0.3, 0.55, 0.85))
+	draw_arc(s.party_pos, 22.0, 0.0, TAU, 24, Color(1.0, 0.69, 0.23), 2.0)

@@ -36,19 +36,32 @@ Proves the *other half* of the core risk: resource-spend drama inside combat.
 - Kept abilities expensive so "what do I spend" stays as loud as "where do I
   move" (Bible §6b warning 1).
 
-### Stage 3 — The run wrapper  ✅ (built, needs playtest in Godot)
-Proves the between-combat loop and completes the vertical slice.
-- **Travel map** (`data/map.json`): Frontier → Village (combat) → Border Keep
-  (town) → Trade Road (combat) → Capital. Linear for the slice.
-- **Route choice** (§6) per edge: **Mist** (−Charge, stay ahead) vs **Safe**
-  (spare Charge, hunters gain ground).
-- **The pursuer** advances on the same line; reach-the-player = run over. Reach
-  the Capital = deliver the warning (win).
-- **Town tithe**: +Charge, but lingering lets the hunters gain ground.
-- **`RunState`** (shared via the `Run` autoload) carries Charge, roster, and
-  aging **across** fights — so aging sticks and **permadeath** is real. Combat
-  reads the roster/Charge in, writes survivors/Charge/aging out, returns to map.
+### Stage 3 — The run wrapper  ✅ (v2: free-roam, needs playtest in Godot)
+Proves the between-combat loop and completes the vertical slice. **Redesigned
+per playtest feedback** from a linear node line to Highfleet-flavoured free-roam.
+- **Continuous free-roam map** (`data/world.json`): click to move the party in
+  world space; camera follows. Towns and the capital cast safe **light-circles**;
+  the mist is the dark between them.
+- **Embers** (rare, renamed from "Charge"): fall only when *spent* (abilities) or
+  while *crossing mist* — no idle bleed. Zero embers in the mist starts an
+  exposure clock that ends the run if you don't reach light.
+- **Hunters chase in real space.** Catching you triggers a **fight, not a game
+  over** (FTL-style). Win it and you shove them back; but you're now `hunted`
+  and their fights are harder (extra enemy).
+- **Each town differs** (§7): generous (big sunstone, +8 embers), proud (+3),
+  desperate (+2 and a one-time recruit). Reach the **Capital** to win.
+- **`RunState`** (shared via the `Run` autoload) carries embers, roster, aging,
+  and world positions **across** fights — aging sticks, **permadeath** is real.
 - Scene flow: `map.tscn` (entry) ↔ `combat.tscn`, sharing run state.
+
+#### Design decisions from post-slice feedback (folded in)
+- Map = **fuller Highfleet free-roam** (user chose the higher-scope option over
+  the bible's cheaper discrete-node default — built slice-first as a minimal
+  prototype, not a full world).
+- **Fewer sunblessed**: only the Ranger has a light-powered ability; the rest are
+  plain fighters (matches §8's "reliable anchor").
+- Deferred within this direction: true fog-of-war (hiding distant tokens),
+  wandering/encounter nodes beyond the hunter, richer town situations.
 
 **With Stage 3, the vertical slice is complete.** Next steps expand *within* the
 proven loop (more enemies/behaviors, abilities, events, the belief meta-arc),

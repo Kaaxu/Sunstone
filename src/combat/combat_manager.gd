@@ -5,22 +5,27 @@ extends Node2D
 ##
 ## Vertical-slice stages (Section 13):
 ##   Stage 1 - grid tactics: move + attack, turn order, enemy behaviors.
-##   Stage 2 - the sacrifice economy: Sunstone Charge as a shared meter that
-##             abilities spend and the mist drains; the three-rung flare ladder
-##             (Charge -> Stamina -> max HP/aging); a Charge-draining enemy.
-## Stage 3 (run wrapper) will drive this scene from a shared RunState.
+##   Stage 2 - the sacrifice economy: Embers as a shared meter that abilities
+##             spend, plus the three-rung flare ladder (Embers -> Stamina ->
+##             max HP/aging).
+##   Stage 3 - launched from the free-roam map when the hunters catch you; reads
+##             the roster + Embers in, writes survivors + Embers out, shoves the
+##             hunters back on a win.
 
 enum State { PLAYER_TURN, ENEMY_TURN, GAME_OVER }
 
 const GRID_W := 8
 const GRID_H := 6
 
-const START_CHARGE := 8
-const MAX_CHARGE := 12
-const MIST_DRAIN := 1        # Charge lost to the mist each round
-const CHARGE_ZERO_CHIP := 2  # damage per player unit per round when Charge is 0
+const START_EMBERS := 8
+const MAX_EMBERS := 12
+const EMBERS_ZERO_CHIP := 2  # damage per player unit per round when Embers is 0
 
 const _DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+const _PLAYER_CELLS := [Vector2i(0, 2), Vector2i(1, 3), Vector2i(1, 1),
+		Vector2i(0, 4), Vector2i(0, 0), Vector2i(1, 5)]
+const _ENEMY_CELLS := [Vector2i(6, 1), Vector2i(7, 3), Vector2i(6, 4),
+		Vector2i(7, 1), Vector2i(6, 2)]
 
 var grid: Grid
 var units: Array[CombatUnit] = []
@@ -31,17 +36,11 @@ var active: CombatUnit = null
 var reachable_cells: Dictionary = {}
 var state: State = State.PLAYER_TURN
 
-# Stage 2: the group's shared light. Abilities spend it; the mist drains it.
-var charge: int = START_CHARGE
+var embers: int = START_EMBERS  # the group's shared light, spent by abilities
 var ability_armed: bool = false
+var _run_mode: bool = false
 
 var _info_label: Label
-var _run_mode: bool = false  # true when this fight is part of a Run (Stage 3)
-
-const _PLAYER_CELLS := [Vector2i(0, 2), Vector2i(1, 3), Vector2i(1, 1),
-		Vector2i(0, 4), Vector2i(0, 0)]
-const _ENEMY_CELLS := [Vector2i(6, 1), Vector2i(7, 3), Vector2i(6, 4),
-		Vector2i(7, 1), Vector2i(6, 2)]
 
 
 func _ready() -> void:
@@ -50,7 +49,7 @@ func _ready() -> void:
 		_run_mode = true
 		_init_from_run()
 	else:
-		charge = START_CHARGE
+		embers = START_EMBERS
 		_spawn_demo()
 	_setup_camera()
 	_setup_ui()
@@ -60,21 +59,15 @@ func _ready() -> void:
 
 # --- Setup -------------------------------------------------------------------
 
-## True when the map sent us here to fight (Run.state points at an unresolved
-## combat node). Otherwise combat.tscn runs standalone with a demo squad.
+## True when the map launched us into a fight (Run.state has pending enemies).
 func _is_run_combat() -> bool:
-	if Run.state == null or Run.state.over:
-		return false
-	if Run.state.current_index >= Run.state.nodes.size():
-		return false
-	var node: Dictionary = Run.state.nodes[Run.state.current_index]
-	return node.get("type", "") == "combat" \
-			and Run.state.resolved_index < Run.state.current_index
+	return Run.state != null and not Run.state.over \
+			and not Run.state.pending_enemies.is_empty()
 
 
 func _init_from_run() -> void:
 	var s := Run.state
-	charge = s.charge
+	embers = s.embers
 	var i := 0
 	for member: Dictionary in s.roster:
 		var data := Database.get_unit(member.get("id", ""))
@@ -85,9 +78,8 @@ func _init_from_run() -> void:
 			u.health = u.max_health
 			u.queue_redraw()
 		i += 1
-	var node: Dictionary = s.nodes[s.current_index]
 	var j := 0
-	for eid: String in node.get("enemies", []):
+	for eid: String in s.pending_enemies:
 		_add_unit(Database.get_enemy(eid), 1, _ENEMY_CELLS[j % _ENEMY_CELLS.size()])
 		j += 1
 
@@ -181,16 +173,16 @@ func _end_active_turn() -> void:
 	_advance()
 
 
-## The mist gets in a little more each round; if the light has failed entirely,
-## it starts eating the squad.
+## Embers fade slowly, so there is no passive per-round drain in a fight; but if
+## you arrived with your light already spent, the mist gnaws at the squad.
 func _apply_mist() -> void:
-	charge = max(0, charge - MIST_DRAIN)
-	if charge == 0:
-		for u in units.duplicate():
-			if u.team == 0:
-				u.take_damage(CHARGE_ZERO_CHIP)
-				if not u.is_alive():
-					_kill(u)
+	if embers > 0:
+		return
+	for u in units.duplicate():
+		if u.team == 0:
+			u.take_damage(EMBERS_ZERO_CHIP)
+			if not u.is_alive():
+				_kill(u)
 
 
 func _recompute_reachable() -> void:
@@ -204,7 +196,8 @@ func _recompute_reachable() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if state == State.GAME_OVER:
-		if event is InputEventKey and event.pressed and event.keycode == KEY_R:
+		if not _run_mode and event is InputEventKey and event.pressed \
+				and event.keycode == KEY_R:
 			get_tree().reload_current_scene()
 		return
 	if state != State.PLAYER_TURN:
@@ -271,7 +264,7 @@ func _move_unit(u: CombatUnit, cell: Vector2i) -> void:
 func _attack(attacker: CombatUnit, target: CombatUnit) -> void:
 	target.take_damage(attacker.data.attack)
 	if attacker.team == 1 and target.team == 0 and attacker.data.charge_drain > 0:
-		charge = max(0, charge - attacker.data.charge_drain)
+		embers = max(0, embers - attacker.data.charge_drain)
 	attacker.has_acted = true
 	if not target.is_alive():
 		_kill(target)
@@ -296,22 +289,22 @@ func _use_ability(caster: CombatUnit, target: CombatUnit, ab: AbilityData) -> vo
 
 
 ## Pays [param cost] down the flare ladder and returns the breakdown:
-## rung 1 Charge (group light), rung 2 Stamina (recoverable), rung 3 max HP
+## rung 1 Embers (group light), rung 2 Stamina (recoverable), rung 3 max HP
 ## (permanent aging). Set [param commit] false to preview without mutating.
 func _pay_cost(u: CombatUnit, cost: int, commit: bool = true) -> Dictionary:
-	var from_charge: int = min(charge, cost)
-	var rem: int = cost - from_charge
+	var from_embers: int = min(embers, cost)
+	var rem: int = cost - from_embers
 	var from_stamina: int = min(u.stamina, rem)
 	rem -= from_stamina
 	var aging: int = rem  # whatever's left burns max HP
 	if commit:
-		charge -= from_charge
+		embers -= from_embers
 		u.stamina -= from_stamina
 		if aging > 0:
 			u.max_health -= aging
 			u.health = min(u.health, u.max_health)
 		u.queue_redraw()
-	return {"charge": from_charge, "stamina": from_stamina, "aging": aging}
+	return {"embers": from_embers, "stamina": from_stamina, "aging": aging}
 
 
 func _kill(u: CombatUnit) -> void:
@@ -408,22 +401,30 @@ func _end_battle(victory: bool) -> void:
 
 
 ## Persist the fight's outcome into the shared run state: surviving roster (with
-## aging) and remaining Charge on a win; run over on a loss (permadeath handles
-## itself — dead units simply aren't written back).
+## aging) and remaining Embers on a win, then shove the hunters back and mark the
+## run "hunted". On a loss the run ends (permadeath: dead units aren't written).
 func _write_run_result(victory: bool) -> void:
 	var s := Run.state
 	if victory:
-		s.charge = charge
+		s.embers = embers
 		var survivors: Array = []
 		for u: CombatUnit in units:
 			if u.team == 0:
 				survivors.append({"id": u.data.id, "max_health": u.max_health})
 		s.roster = survivors
-		s.resolved_index = s.current_index
+		s.pending_enemies = []
+		s.hunted = true
+		var dir := (s.hunter_pos - s.party_pos)
+		dir = dir.normalized() if dir.length() > 0.01 else Vector2.LEFT
+		s.hunter_pos = s.party_pos + dir * map_pushback()
 	else:
 		s.over = true
 		s.won = false
 		s.message = "The squad falls in the mist. The warning dies with them."
+
+
+func map_pushback() -> float:
+	return 420.0  # keep in sync with MapController.HUNTER_PUSHBACK
 
 
 func _return_to_map() -> void:
@@ -434,7 +435,7 @@ func _return_to_map() -> void:
 func _update_label() -> void:
 	if _info_label == null or active == null:
 		return
-	var text := "Charge %d/%d      Round %d\n" % [charge, MAX_CHARGE, round_number]
+	var text := "Embers %d/%d      Round %d\n" % [embers, MAX_EMBERS, round_number]
 	if active.team != 0:
 		_info_label.text = text + "Enemy turn: %s" % active.data.display_name
 		return
@@ -445,7 +446,7 @@ func _update_label() -> void:
 		var ab := Database.get_ability(active.data.ability_id)
 		if ab != null and ability_armed:
 			var bd := _pay_cost(active, ab.charge_cost, false)
-			var cost_str := "%d charge" % bd["charge"]
+			var cost_str := "%d embers" % bd["embers"]
 			if bd["stamina"] > 0:
 				cost_str += " +%d stamina" % bd["stamina"]
 			if bd["aging"] > 0:
@@ -453,7 +454,7 @@ func _update_label() -> void:
 			text += "ARMED: %s (range %d) - costs %s   [Q/Esc] cancel\n" % [
 				ab.display_name, ab.range, cost_str]
 		elif ab != null:
-			text += "[Q] %s (cost %d charge)\n" % [ab.display_name, ab.charge_cost]
+			text += "[Q] %s (cost %d embers)\n" % [ab.display_name, ab.charge_cost]
 	text += "[click] move / attack in range      [space] end turn"
 	_info_label.text = text
 
@@ -468,7 +469,6 @@ func _draw() -> void:
 			draw_rect(r, Color(0.12, 0.11, 0.16), true)
 			draw_rect(r, Color(0.22, 0.20, 0.27), false, 1.0)
 
-	# Reachable movement cells for the active player unit.
 	for c: Vector2i in reachable_cells.keys():
 		draw_rect(Rect2(c.x * cs, c.y * cs, cs, cs), Color(0.30, 0.50, 0.80, 0.22), true)
 
@@ -480,7 +480,6 @@ func _draw() -> void:
 		return
 
 	if ability_armed and active.data.ability_id != "":
-		# Amber = valid ability targets.
 		var ab := Database.get_ability(active.data.ability_id)
 		if ab != null:
 			for u: CombatUnit in units:
@@ -488,7 +487,6 @@ func _draw() -> void:
 					draw_rect(Rect2(u.cell.x * cs, u.cell.y * cs, cs, cs),
 							Color(1.0, 0.72, 0.20, 0.38), true)
 	else:
-		# Red = basic-attack targets.
 		for u: CombatUnit in units:
 			if u.team == 1 and _in_attack_range(active, u):
 				draw_rect(Rect2(u.cell.x * cs, u.cell.y * cs, cs, cs),
