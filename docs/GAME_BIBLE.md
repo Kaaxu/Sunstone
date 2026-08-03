@@ -516,9 +516,9 @@ cozy. See §14.
   one's one-line objective?
 - One shared kingdom map with varied start/goal nodes, or bespoke maps per marquee
   squad? (Start shared/cheap.)
-- **Relic-vs-belief reconciliation:** if the relic is undeniable proof, why must
-  belief accumulate? And what does "delivering a warning" mean relative to the
-  run's win condition (reach the capital vs reach the King)? See §14.
+- ~~Relic-vs-belief reconciliation / delivery-vs-win.~~ → RESOLVED (§14): belief
+  spine — deliver to Meridia to build belief, reach King Aurel (gated by belief)
+  to win; the relic authenticates, corroboration convinces.
 
 ## 13. Production & Build Plan (read this first if you are implementing)
 
@@ -613,6 +613,12 @@ Design decisions resolving items from §12. Most recent first.
   - King: **King Aurel**.
   - The player's frontier fortress (falls in the premise): **Dawnhold**.
 
-**Open threads from this pass (moved to §12):** how a proof-relic coexists with a
-*slow* belief arc, and what "a delivery" means versus the run's win condition
-(reaching the capital to build belief vs reaching the King to win the campaign).
+- **Campaign shape (belief spine):** Each run's objective is to carry a warning
+  to the **capital, Meridia**. A successful delivery raises **belief** (the meta
+  spine) and unlocks better squads. The **campaign is won** only once belief is
+  high enough to reach **King Aurel** on his march and turn him back — the finale,
+  not a per-run event. This resolves both tensions: the relic *authenticates* a
+  warning (it isn't a hoax), but one fallen fort is still dismissible, so it takes
+  **many corroborating deliveries** before the kingdom will act on recalling its
+  King. The relic proves; the volume convinces. ("Delivery" = reach Meridia;
+  "win" = reach the King, gated by belief.)
