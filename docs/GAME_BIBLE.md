@@ -572,12 +572,11 @@ core before building anything else.
 - **Separate combat, map/travel, town, and meta-progression** as distinct systems
   that share the run state, rather than one tangled loop.
 
-**Art (deferred, but constrained now).** Do NOT commit to a visual style during
-the slice — use placeholders. BUT when style is chosen later, it must be
-producible at volume: this game has a deep roster and heavy enemy variety, so the
-style has to be cheap enough that one person can actually make all that content
-(simple pixel/vector/silhouette rather than elaborate per-unit art). Pick for
-producibility, not just looks.
+**Art — CHOSEN (2026-08-03).** 24×24 pixel-art sprites, 3/4 top-down,
+silhouette-first, on a fixed cold-world / warm-light palette; produced
+AI-assisted then hand-cleaned. Chosen for producibility at volume (deep roster +
+heavy enemy variety), per this section's original mandate. Full spec, palette,
+and pipeline: `docs/ART_STYLE.md`. See §14.
 
 **Anti-boredom priority when expanding combat (from §6b).** Enemy variety first →
 resource-cost depth second → synergy-over-numbers third → gear/levels last. Do not
@@ -617,6 +616,9 @@ Design decisions resolving items from §12. Most recent first.
   - Capital: **Meridia** — the center; the Heartstone sits here.
   - King: **King Aurel**.
   - The player's frontier fortress (falls in the premise): **Dawnhold**.
+- **Art direction:** 24×24 pixel art, 3/4 top-down, silhouette-first, fixed
+  cold-world / warm-light palette; AI-assisted then hand-cleaned. Full spec in
+  `docs/ART_STYLE.md`. Placeholder rectangles remain until real sprites exist.
 
 - **Campaign shape (Alarm spine):** Each run's objective is to carry a warning
   to the **capital, Meridia**. A successful delivery raises **Alarm** (the meta

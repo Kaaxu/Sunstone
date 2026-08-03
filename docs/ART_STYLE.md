@@ -1,0 +1,79 @@
+# Sunstone — Art Style Guide
+
+Locked direction (2026-08-03). The goal is a look one person can produce at
+volume for a deep roster and heavy enemy variety (Bible §13). See §14 canon.
+
+## Direction
+
+- **Pixel art**, **24×24** unit sprites, **3/4 top-down** perspective (Into the
+  Breach / Fire Emblem map view — reads cleanly on a movement grid).
+- **Silhouette-first.** With 15–20 enemy types plus roles, every unit must be
+  recognizable by *shape* at 24px. Vary silhouette (posture, bulk, headgear,
+  weapon) before color. If two units are hard to tell apart as black shapes,
+  redesign one.
+- **Bleak world, defiant heart.** Cold, desaturated world; warm golden light is
+  precious and rare. The core visual is *warm light against cold dark* — lean on
+  that contrast everywhere.
+- **Tight, shared palette** (below) across all art for cohesion.
+
+## Palette
+
+Cold world:
+
+| Hex | Name |
+|---|---|
+| `#14121c` | Mist black (backdrop) |
+| `#241f2e` | Deep shadow |
+| `#3d3c54` | Cloak / stone |
+| `#5a6072` | Cold ash |
+| `#9aa2b4` | Pale fog |
+
+Warm light:
+
+| Hex | Name |
+|---|---|
+| `#bf5700` | Deep ember |
+| `#ffb03b` | Sunstone |
+| `#ffe8b0` | Hot core |
+
+Team accents (keep sparing — a spot of color per unit, not a coat):
+
+| Hex | Name |
+|---|---|
+| `#4a78b8` | Courier blue (player) |
+| `#e24b4a` | Mist-beast red (enemy) |
+
+## Animation budget (producibility)
+
+Keep it minimal, per unit: a 2-frame idle bob, a 1–2 frame attack/telegraph,
+a hit flash (tint to `#ffe8b0` for a frame). That's enough life without
+ballooning the roster's frame count. Add more only for marquee/legend units.
+
+## Pipeline: AI-assisted → hand-cleanup
+
+The hard part is *consistency*, so bind every generation to this spec:
+
+1. **Generate** on the fixed palette and spec. Prompt skeleton:
+   > 24×24 pixel art sprite, 3/4 top-down view, [subject], dark misty medieval
+   > fantasy, limited palette (#14121c #241f2e #3d3c54 #5a6072 #9aa2b4 #bf5700
+   > #ffb03b #ffe8b0), strong readable silhouette, transparent background, no
+   > text, no border.
+2. **Clean up by hand**: snap colors to the palette, fix stray/anti-aliased
+   pixels (pixel art must have crisp edges — no blur), sharpen the silhouette,
+   sit the figure on a consistent baseline.
+3. **Consistency check** against the roster: same light direction, same relative
+   scale, same outline treatment, reads at 24px.
+
+## Godot import spec
+
+- Format: PNG, 24×24, transparent background.
+- Import as texture with **filter off** (nearest-neighbor) and **mipmaps off** so
+  it stays crisp when scaled up. (Set once in Godot's import defaults for the
+  sprites folder.)
+- Location: `assets/sprites/units/<id>.png` (matches the unit/enemy `id` in the
+  data files, so the sprite pipeline can find it by convention).
+- In combat, 24px sprites display centered on the 64px cell (scaled ~2×,
+  nearest-neighbor). Overworld tokens can use the same or smaller.
+
+Until real sprites exist, combat uses the placeholder colored rectangles; the
+sprite pipeline will fall back to those when a unit has no sprite file.
