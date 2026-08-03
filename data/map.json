@@ -1,0 +1,11 @@
+{
+	"nodes": [
+		{ "id": "frontier", "type": "start", "label": "Frontier Fortress" },
+		{ "id": "village", "type": "combat", "label": "Abandoned Village",
+			"enemies": ["mist_crawler", "shade_stalker"] },
+		{ "id": "keep", "type": "town", "label": "Border Keep" },
+		{ "id": "road", "type": "combat", "label": "Trade Road",
+			"enemies": ["grasping_dark", "shade_stalker", "mist_crawler"] },
+		{ "id": "capital", "type": "capital", "label": "The Capital" }
+	]
+}

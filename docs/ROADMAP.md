@@ -36,12 +36,23 @@ Proves the *other half* of the core risk: resource-spend drama inside combat.
 - Kept abilities expensive so "what do I spend" stays as loud as "where do I
   move" (Bible §6b warning 1).
 
-### Stage 3 — The run wrapper  ⬜
-Proves the between-combat loop.
-- 3–4 travel nodes (FTL-style), mist drains Charge while travelling.
-- One town: refuel Charge at a tithe (life) cost; maybe one recruit/item.
-- A pursuer/clock advancing behind you (Highfleet "being hunted" feel).
-- `RunState` as serializable data (roster, Charge, position, resources).
+### Stage 3 — The run wrapper  ✅ (built, needs playtest in Godot)
+Proves the between-combat loop and completes the vertical slice.
+- **Travel map** (`data/map.json`): Frontier → Village (combat) → Border Keep
+  (town) → Trade Road (combat) → Capital. Linear for the slice.
+- **Route choice** (§6) per edge: **Mist** (−Charge, stay ahead) vs **Safe**
+  (spare Charge, hunters gain ground).
+- **The pursuer** advances on the same line; reach-the-player = run over. Reach
+  the Capital = deliver the warning (win).
+- **Town tithe**: +Charge, but lingering lets the hunters gain ground.
+- **`RunState`** (shared via the `Run` autoload) carries Charge, roster, and
+  aging **across** fights — so aging sticks and **permadeath** is real. Combat
+  reads the roster/Charge in, writes survivors/Charge/aging out, returns to map.
+- Scene flow: `map.tscn` (entry) ↔ `combat.tscn`, sharing run state.
+
+**With Stage 3, the vertical slice is complete.** Next steps expand *within* the
+proven loop (more enemies/behaviors, abilities, events, the belief meta-arc),
+never breadth on an unproven core.
 
 ## Architecture principles (holding to these)
 - **Data-driven content**, not hard-coded. Enemies/abilities/events/towns/

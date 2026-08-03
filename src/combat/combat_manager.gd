@@ -36,12 +36,22 @@ var charge: int = START_CHARGE
 var ability_armed: bool = false
 
 var _info_label: Label
+var _run_mode: bool = false  # true when this fight is part of a Run (Stage 3)
+
+const _PLAYER_CELLS := [Vector2i(0, 2), Vector2i(1, 3), Vector2i(1, 1),
+		Vector2i(0, 4), Vector2i(0, 0)]
+const _ENEMY_CELLS := [Vector2i(6, 1), Vector2i(7, 3), Vector2i(6, 4),
+		Vector2i(7, 1), Vector2i(6, 2)]
 
 
 func _ready() -> void:
 	grid = Grid.new(GRID_W, GRID_H)
-	charge = START_CHARGE
-	_spawn_units()
+	if _is_run_combat():
+		_run_mode = true
+		_init_from_run()
+	else:
+		charge = START_CHARGE
+		_spawn_demo()
 	_setup_camera()
 	_setup_ui()
 	_rebuild_queue()
@@ -50,26 +60,58 @@ func _ready() -> void:
 
 # --- Setup -------------------------------------------------------------------
 
-func _spawn_units() -> void:
-	# Player squad on the left, one of each role.
+## True when the map sent us here to fight (Run.state points at an unresolved
+## combat node). Otherwise combat.tscn runs standalone with a demo squad.
+func _is_run_combat() -> bool:
+	if Run.state == null or Run.state.over:
+		return false
+	if Run.state.current_index >= Run.state.nodes.size():
+		return false
+	var node: Dictionary = Run.state.nodes[Run.state.current_index]
+	return node.get("type", "") == "combat" \
+			and Run.state.resolved_index < Run.state.current_index
+
+
+func _init_from_run() -> void:
+	var s := Run.state
+	charge = s.charge
+	var i := 0
+	for member: Dictionary in s.roster:
+		var data := Database.get_unit(member.get("id", ""))
+		var cell: Vector2i = _PLAYER_CELLS[i % _PLAYER_CELLS.size()]
+		var u := _add_unit(data, 0, cell)
+		if u != null:  # carry aging (persisted max_health) across the run
+			u.max_health = int(member.get("max_health", u.max_health))
+			u.health = u.max_health
+			u.queue_redraw()
+		i += 1
+	var node: Dictionary = s.nodes[s.current_index]
+	var j := 0
+	for eid: String in node.get("enemies", []):
+		_add_unit(Database.get_enemy(eid), 1, _ENEMY_CELLS[j % _ENEMY_CELLS.size()])
+		j += 1
+
+
+func _spawn_demo() -> void:
+	# Standalone squad + enemies for testing combat.tscn on its own.
 	_add_unit(Database.get_unit("ranger"), 0, Vector2i(0, 2))
 	_add_unit(Database.get_unit("skirmisher"), 0, Vector2i(1, 3))
 	_add_unit(Database.get_unit("warden"), 0, Vector2i(1, 1))
-	# Enemy trio on the right, three distinct behaviors.
 	_add_unit(Database.get_enemy("mist_crawler"), 1, Vector2i(6, 1))
 	_add_unit(Database.get_enemy("grasping_dark"), 1, Vector2i(7, 3))
 	_add_unit(Database.get_enemy("shade_stalker"), 1, Vector2i(6, 4))
 
 
-func _add_unit(unit_data: UnitData, team: int, cell: Vector2i) -> void:
+func _add_unit(unit_data: UnitData, team: int, cell: Vector2i) -> CombatUnit:
 	if unit_data == null:
-		return
+		return null
 	var u := CombatUnit.new()
 	u.setup(unit_data, team, cell)
 	u.position = grid.cell_to_world(cell)
 	add_child(u)
 	grid.set_occupant(cell, u)
 	units.append(u)
+	return u
 
 
 func _setup_camera() -> void:
@@ -340,22 +382,53 @@ func _check_end() -> bool:
 	var players_left := units.any(func(x: CombatUnit) -> bool: return x.team == 0)
 	var enemies_left := units.any(func(x: CombatUnit) -> bool: return x.team == 1)
 	if not enemies_left:
-		_game_over("VICTORY - the dark is driven back.")
+		_end_battle(true)
 		return true
 	if not players_left:
-		_game_over("DEFEAT - the mist takes them.")
+		_end_battle(false)
 		return true
 	return false
 
 
-func _game_over(message: String) -> void:
+func _end_battle(victory: bool) -> void:
 	state = State.GAME_OVER
 	active = null
 	reachable_cells = {}
 	ability_armed = false
-	if _info_label != null:
-		_info_label.text = "%s\n\n[R] try again" % message
+	var msg := "VICTORY - the dark is driven back." if victory \
+			else "DEFEAT - the mist takes them."
+	if _run_mode:
+		if _info_label != null:
+			_info_label.text = "%s\nreturning to the road..." % msg
+		_write_run_result(victory)
+		_return_to_map()
+	elif _info_label != null:
+		_info_label.text = "%s\n\n[R] try again" % msg
 	queue_redraw()
+
+
+## Persist the fight's outcome into the shared run state: surviving roster (with
+## aging) and remaining Charge on a win; run over on a loss (permadeath handles
+## itself — dead units simply aren't written back).
+func _write_run_result(victory: bool) -> void:
+	var s := Run.state
+	if victory:
+		s.charge = charge
+		var survivors: Array = []
+		for u: CombatUnit in units:
+			if u.team == 0:
+				survivors.append({"id": u.data.id, "max_health": u.max_health})
+		s.roster = survivors
+		s.resolved_index = s.current_index
+	else:
+		s.over = true
+		s.won = false
+		s.message = "The squad falls in the mist. The warning dies with them."
+
+
+func _return_to_map() -> void:
+	await get_tree().create_timer(1.2).timeout
+	get_tree().change_scene_to_file("res://scenes/map/map.tscn")
 
 
 func _update_label() -> void:

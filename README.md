@@ -42,10 +42,18 @@ Sunstone/
 
 New combat content is authored by editing `data/*.json`, not by writing code.
 
-## How to play the current build (Stages 1–2 slice)
+## How to play the current build (full slice, Stages 1–3)
 
-Run the project (F5). You control a squad of three (left) against three mist
-creatures (right). On your turn:
+Run the project (F5). It opens on the **travel map** — the road to the capital.
+Pick **Mist** (faster, burns Charge) or **Safe** (spares Charge, but the hunters
+gain ground) to move node to node. Combat nodes drop you into a fight; the Border
+Keep lets you **tithe** for Charge; reach the **Capital** to deliver the warning
+and win. Let the hunters catch you, or lose your whole squad, and the run ends.
+Charge, roster, and **aging carry across fights** — and death is permanent.
+
+### In a fight
+
+You control a squad (left) against mist creatures (right). On your turn:
 
 - **Click** a blue cell to move; **click** a red-highlighted enemy to basic-attack
   (free, must be in range).
@@ -70,7 +78,8 @@ integration (achievements, cloud saves, overlay, Workshop) is planned via the
 
 ## Status
 
-Vertical-slice **Stages 1–2** are in: grid combat + the Sunstone Charge / flare
-sacrifice economy. Next is Stage 3 (the run wrapper: travel nodes, a town, a
-pursuer). See [docs/ROADMAP.md](docs/ROADMAP.md) for the staged build plan and
-the open design questions still to be answered.
+The **vertical slice is complete** (Stages 1–3): grid combat, the Sunstone
+Charge / flare sacrifice economy, and the run wrapper (travel map, route choice,
+pursuer, town tithe, persistent roster + aging + permadeath). See
+[docs/ROADMAP.md](docs/ROADMAP.md) for the build plan and the open design
+questions still to be answered.

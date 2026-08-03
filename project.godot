@@ -9,13 +9,14 @@ config_version=5
 [application]
 
 config/name="Sunstone"
-run/main_scene="res://scenes/combat/combat.tscn"
+run/main_scene="res://scenes/map/map.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 Database="*res://src/core/database.gd"
+Run="*res://src/core/run.gd"
 
 [display]
 
