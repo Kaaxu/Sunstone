@@ -42,18 +42,25 @@ Sunstone/
 
 New combat content is authored by editing `data/*.json`, not by writing code.
 
-## How to play the current build (Stage 1 slice)
+## How to play the current build (Stages 1–2 slice)
 
-Run the project (F5). You control a squad of three (left side) against three
-mist creatures (right). On your turn:
+Run the project (F5). You control a squad of three (left) against three mist
+creatures (right). On your turn:
 
-- **Click** a highlighted (blue) cell to move; **click** a red-highlighted enemy
-  to attack it (must be in range).
-- Press **Space** to end the unit's turn.
-- Wipe out the enemies to win; press **R** to restart after a game over.
+- **Click** a blue cell to move; **click** a red-highlighted enemy to basic-attack
+  (free, must be in range).
+- Press **Q** to arm your unit's **ability**, then click an amber-highlighted
+  target. The label previews the exact cost first. **Q**/**Esc** cancels.
+- Press **Space** to end the turn. Wipe out the enemies to win; **R** restarts.
+
+**The sacrifice economy** (top of screen): **Charge** is your shared light — it
+drains to the mist each round and pays for abilities. When Charge runs short,
+firing an ability *flares* down the ladder: **Stamina** (recoverable, per unit),
+then **max HP** (permanent *aging* — over-flare and a unit burns out). Let Charge
+hit 0 and the mist starts chipping your squad every round.
 
 Squares are placeholder art: **F**rontline / **M**id / **B**ackline, blue = you,
-red = enemy, number = HP.
+red = enemy, top number = HP, green **S** = Stamina.
 
 ## Steam
 
@@ -63,6 +70,7 @@ integration (achievements, cloud saves, overlay, Workshop) is planned via the
 
 ## Status
 
-Vertical-slice **Stage 1** (grid combat skeleton) is in. See
-[docs/ROADMAP.md](docs/ROADMAP.md) for the staged build plan and the open design
-questions still to be answered.
+Vertical-slice **Stages 1–2** are in: grid combat + the Sunstone Charge / flare
+sacrifice economy. Next is Stage 3 (the run wrapper: travel nodes, a town, a
+pursuer). See [docs/ROADMAP.md](docs/ROADMAP.md) for the staged build plan and
+the open design questions still to be answered.

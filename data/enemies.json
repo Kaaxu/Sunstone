@@ -17,7 +17,8 @@
 		"attack_range": 1,
 		"move_range": 5,
 		"speed": 9,
-		"behavior": "stalker"
+		"behavior": "stalker",
+		"charge_drain": 2
 	},
 	"grasping_dark": {
 		"display_name": "Grasping Dark",

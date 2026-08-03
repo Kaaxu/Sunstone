@@ -1,0 +1,23 @@
+{
+	"piercing_light": {
+		"display_name": "Piercing Light",
+		"charge_cost": 3,
+		"power": 11,
+		"range": 4,
+		"shape": "single"
+	},
+	"sun_lunge": {
+		"display_name": "Sun Lunge",
+		"charge_cost": 2,
+		"power": 12,
+		"range": 2,
+		"shape": "single"
+	},
+	"sunburst": {
+		"display_name": "Sunburst",
+		"charge_cost": 4,
+		"power": 9,
+		"range": 1,
+		"shape": "blast"
+	}
+}

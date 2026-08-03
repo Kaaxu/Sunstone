@@ -17,14 +17,24 @@ Proves: units on a grid, taking turns, moving and attacking feels workable.
   (`chase`, `stalker` = hunts backline, `brute` = slow/tanky).
 - Programmer art only (colored squares, role letter, HP text).
 
-### Stage 2 — The sacrifice economy  ⬜ (next)
+### Stage 2 — The sacrifice economy  ✅ (built, needs playtest in Godot)
 Proves the *other half* of the core risk: resource-spend drama inside combat.
-- Sunstone Charge as an in-fight meter.
-- Abilities (data-driven) that cost Charge/life.
-- The three-rung flare ladder: embers → recoverable health → max health (aging).
-- Mist exposure drains Charge during a fight.
-- Keep abilities genuinely expensive so "what do I spend" stays as loud as
-  "where do I move" (Bible §6b warning 1).
+- **Sunstone Charge**: a shared group meter (starts 8, max 12). Abilities spend
+  it; the mist drains it `MIST_DRAIN`/round. At 0 the mist "gets in" — chip
+  damage to each player unit per round.
+- **Abilities** (data-driven, `data/abilities.json`): one signature power per
+  role, each costing Charge. Arm with **Q**, click a target; **blast** shape
+  hits target + orthogonal neighbours.
+- **The three-rung flare ladder**, as three visible resources with a live cost
+  preview before you commit:
+  1. **Charge** (group light) — normal.
+  2. **Stamina** (per-unit, recoverable) — when Charge can't cover it.
+  3. **max HP** (permanent *aging* this run) — the frightening deep end; enough
+     over-flaring burns a unit to dust.
+- **Charge-draining enemy**: the Shade Stalker saps Charge when it hits, so the
+  meter matters defensively too.
+- Kept abilities expensive so "what do I spend" stays as loud as "where do I
+  move" (Bible §6b warning 1).
 
 ### Stage 3 — The run wrapper  ⬜
 Proves the between-combat loop.

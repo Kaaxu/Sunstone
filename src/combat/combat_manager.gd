@@ -3,14 +3,24 @@ extends Node2D
 ## Orchestrates one battle: builds the board, runs the speed-ordered turn loop,
 ## handles player input and enemy AI, and resolves win/lose.
 ##
-## Stage 1 of the vertical slice (Section 13): move + attack on a grid with
-## distinct enemy behaviors. Charge/flare economy and the run wrapper come in
-## later stages; this file is intentionally the seam they plug into.
+## Vertical-slice stages (Section 13):
+##   Stage 1 - grid tactics: move + attack, turn order, enemy behaviors.
+##   Stage 2 - the sacrifice economy: Sunstone Charge as a shared meter that
+##             abilities spend and the mist drains; the three-rung flare ladder
+##             (Charge -> Stamina -> max HP/aging); a Charge-draining enemy.
+## Stage 3 (run wrapper) will drive this scene from a shared RunState.
 
 enum State { PLAYER_TURN, ENEMY_TURN, GAME_OVER }
 
 const GRID_W := 8
 const GRID_H := 6
+
+const START_CHARGE := 8
+const MAX_CHARGE := 12
+const MIST_DRAIN := 1        # Charge lost to the mist each round
+const CHARGE_ZERO_CHIP := 2  # damage per player unit per round when Charge is 0
+
+const _DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var grid: Grid
 var units: Array[CombatUnit] = []
@@ -21,11 +31,16 @@ var active: CombatUnit = null
 var reachable_cells: Dictionary = {}
 var state: State = State.PLAYER_TURN
 
+# Stage 2: the group's shared light. Abilities spend it; the mist drains it.
+var charge: int = START_CHARGE
+var ability_armed: bool = false
+
 var _info_label: Label
 
 
 func _ready() -> void:
 	grid = Grid.new(GRID_W, GRID_H)
+	charge = START_CHARGE
 	_spawn_units()
 	_setup_camera()
 	_setup_ui()
@@ -87,9 +102,11 @@ func _start_turn() -> void:
 		return
 	if turn_index >= turn_queue.size():
 		round_number += 1
+		_apply_mist()
 		_rebuild_queue()
 		if _check_end():
 			return
+	ability_armed = false
 	active = turn_queue[turn_index]
 	active.reset_turn()
 	_recompute_reachable()
@@ -118,7 +135,20 @@ func _end_active_turn() -> void:
 		active.has_moved = true
 		active.has_acted = true
 	reachable_cells = {}
+	ability_armed = false
 	_advance()
+
+
+## The mist gets in a little more each round; if the light has failed entirely,
+## it starts eating the squad.
+func _apply_mist() -> void:
+	charge = max(0, charge - MIST_DRAIN)
+	if charge == 0:
+		for u in units.duplicate():
+			if u.team == 0:
+				u.take_damage(CHARGE_ZERO_CHIP)
+				if not u.is_alive():
+					_kill(u)
 
 
 func _recompute_reachable() -> void:
@@ -137,24 +167,50 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if state != State.PLAYER_TURN:
 		return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
-		_end_active_turn()
+	if event is InputEventKey and event.pressed:
+		match event.keycode:
+			KEY_SPACE:
+				_end_active_turn()
+			KEY_Q:
+				_toggle_arm()
+			KEY_ESCAPE:
+				if ability_armed:
+					ability_armed = false
+					_update_label()
+					queue_redraw()
 	elif event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
 		_handle_click(grid.world_to_cell(get_global_mouse_position()))
+
+
+func _toggle_arm() -> void:
+	if active != null and active.team == 0 and active.data.ability_id != "" \
+			and not active.has_acted:
+		ability_armed = not ability_armed
+		_update_label()
+		queue_redraw()
 
 
 func _handle_click(cell: Vector2i) -> void:
 	if not grid.in_bounds(cell) or active == null:
 		return
 	var target := grid.occupant(cell)
-	if target != null and target.team == 1:
+	if ability_armed:
+		var ab := Database.get_ability(active.data.ability_id)
+		if ab != null and target != null and target.team == 1 \
+				and Grid.distance(active.cell, target.cell) <= ab.range:
+			_use_ability(active, target, ab)
+			ability_armed = false
+	elif target != null and target.team == 1:
 		if not active.has_acted and _in_attack_range(active, target):
 			_attack(active, target)
 	elif reachable_cells.has(cell) and not active.has_moved:
 		_move_unit(active, cell)
 		_recompute_reachable()
 	if _check_end():
+		return
+	if active == null:  # active burned out to aging while flaring
+		_advance()
 		return
 	_update_label()
 	queue_redraw()
@@ -172,9 +228,48 @@ func _move_unit(u: CombatUnit, cell: Vector2i) -> void:
 
 func _attack(attacker: CombatUnit, target: CombatUnit) -> void:
 	target.take_damage(attacker.data.attack)
+	if attacker.team == 1 and target.team == 0 and attacker.data.charge_drain > 0:
+		charge = max(0, charge - attacker.data.charge_drain)
 	attacker.has_acted = true
 	if not target.is_alive():
 		_kill(target)
+
+
+func _use_ability(caster: CombatUnit, target: CombatUnit, ab: AbilityData) -> void:
+	_pay_cost(caster, ab.charge_cost)
+	var victims: Array[CombatUnit] = [target]
+	if ab.shape == "blast":
+		for dir in _DIRS:
+			var occ := grid.occupant(target.cell + dir)
+			if occ != null and occ.team == 1:
+				victims.append(occ)
+	for v in victims:
+		v.take_damage(ab.power)
+	caster.has_acted = true
+	for v in victims:
+		if not v.is_alive():
+			_kill(v)
+	if not caster.is_alive():  # flared so hard the caster aged to dust
+		_kill(caster)
+
+
+## Pays [param cost] down the flare ladder and returns the breakdown:
+## rung 1 Charge (group light), rung 2 Stamina (recoverable), rung 3 max HP
+## (permanent aging). Set [param commit] false to preview without mutating.
+func _pay_cost(u: CombatUnit, cost: int, commit: bool = true) -> Dictionary:
+	var from_charge: int = min(charge, cost)
+	var rem: int = cost - from_charge
+	var from_stamina: int = min(u.stamina, rem)
+	rem -= from_stamina
+	var aging: int = rem  # whatever's left burns max HP
+	if commit:
+		charge -= from_charge
+		u.stamina -= from_stamina
+		if aging > 0:
+			u.max_health -= aging
+			u.health = min(u.health, u.max_health)
+		u.queue_redraw()
+	return {"charge": from_charge, "stamina": from_stamina, "aging": aging}
 
 
 func _kill(u: CombatUnit) -> void:
@@ -185,6 +280,8 @@ func _kill(u: CombatUnit) -> void:
 		turn_queue.erase(u)
 		if qi <= turn_index:
 			turn_index -= 1
+	if u == active:
+		active = null
 	u.queue_free()
 
 
@@ -255,6 +352,7 @@ func _game_over(message: String) -> void:
 	state = State.GAME_OVER
 	active = null
 	reachable_cells = {}
+	ability_armed = false
 	if _info_label != null:
 		_info_label.text = "%s\n\n[R] try again" % message
 	queue_redraw()
@@ -263,9 +361,28 @@ func _game_over(message: String) -> void:
 func _update_label() -> void:
 	if _info_label == null or active == null:
 		return
-	var who := "Your turn" if active.team == 0 else "Enemy turn"
-	_info_label.text = "Round %d - %s: %s (HP %d/%d)\n[click] move / attack in range   [space] end turn" % [
-		round_number, who, active.data.display_name, active.health, active.data.max_health]
+	var text := "Charge %d/%d      Round %d\n" % [charge, MAX_CHARGE, round_number]
+	if active.team != 0:
+		_info_label.text = text + "Enemy turn: %s" % active.data.display_name
+		return
+	text += "Your turn: %s   HP %d/%d   Stamina %d/%d\n" % [
+		active.data.display_name, active.health, active.max_health,
+		active.stamina, active.max_stamina]
+	if active.data.ability_id != "":
+		var ab := Database.get_ability(active.data.ability_id)
+		if ab != null and ability_armed:
+			var bd := _pay_cost(active, ab.charge_cost, false)
+			var cost_str := "%d charge" % bd["charge"]
+			if bd["stamina"] > 0:
+				cost_str += " +%d stamina" % bd["stamina"]
+			if bd["aging"] > 0:
+				cost_str += " +%d AGING" % bd["aging"]
+			text += "ARMED: %s (range %d) - costs %s   [Q/Esc] cancel\n" % [
+				ab.display_name, ab.range, cost_str]
+		elif ab != null:
+			text += "[Q] %s (cost %d charge)\n" % [ab.display_name, ab.charge_cost]
+	text += "[click] move / attack in range      [space] end turn"
+	_info_label.text = text
 
 
 # --- Rendering (board + highlights; units draw themselves) -------------------
@@ -282,12 +399,24 @@ func _draw() -> void:
 	for c: Vector2i in reachable_cells.keys():
 		draw_rect(Rect2(c.x * cs, c.y * cs, cs, cs), Color(0.30, 0.50, 0.80, 0.22), true)
 
-	# Active unit highlight + its attackable enemies.
-	if active != null:
-		var a := active.cell
-		draw_rect(Rect2(a.x * cs, a.y * cs, cs, cs), Color(1.0, 0.69, 0.23), false, 3.0)
-		if active.team == 0 and not active.has_acted:
+	if active == null:
+		return
+	var a := active.cell
+	draw_rect(Rect2(a.x * cs, a.y * cs, cs, cs), Color(1.0, 0.69, 0.23), false, 3.0)
+	if active.team != 0 or active.has_acted:
+		return
+
+	if ability_armed and active.data.ability_id != "":
+		# Amber = valid ability targets.
+		var ab := Database.get_ability(active.data.ability_id)
+		if ab != null:
 			for u: CombatUnit in units:
-				if u.team == 1 and _in_attack_range(active, u):
+				if u.team == 1 and Grid.distance(active.cell, u.cell) <= ab.range:
 					draw_rect(Rect2(u.cell.x * cs, u.cell.y * cs, cs, cs),
-							Color(0.85, 0.25, 0.25, 0.35), true)
+							Color(1.0, 0.72, 0.20, 0.38), true)
+	else:
+		# Red = basic-attack targets.
+		for u: CombatUnit in units:
+			if u.team == 1 and _in_attack_range(active, u):
+				draw_rect(Rect2(u.cell.x * cs, u.cell.y * cs, cs, cs),
+						Color(0.85, 0.25, 0.25, 0.35), true)
