@@ -5,16 +5,23 @@ volume for a deep roster and heavy enemy variety (Bible §13). See §14 canon.
 
 ## Direction
 
-- **Pixel art**, **24×24** unit sprites, **3/4 top-down** perspective (Into the
+- **Pixel art**, **32×32** unit sprites, **3/4 top-down** perspective (Into the
   Breach / Fire Emblem map view — reads cleanly on a movement grid).
+- **Medieval fantasy.** Solenne is a medieval realm: knights, men-at-arms,
+  spearmen, archers, mounted couriers, the King's Guard. Mail, plate, gambeson,
+  and **tabards**; **heraldry** (Solenne's sun emblem on shields/banners); swords,
+  spears, bows, shields. The non-human enemies are **mist-beasts** — creatures
+  the Shroud spawns. No modern/vague-cloak looks.
 - **Silhouette-first.** With 15–20 enemy types plus roles, every unit must be
-  recognizable by *shape* at 24px. Vary silhouette (posture, bulk, headgear,
-  weapon) before color. If two units are hard to tell apart as black shapes,
+  recognizable by *shape* at 32px. Vary silhouette (posture, bulk, helm, weapon,
+  shield) before color. If two units are hard to tell apart as black shapes,
   redesign one.
 - **Bleak world, defiant heart.** Cold, desaturated world; warm golden light is
   precious and rare. The core visual is *warm light against cold dark* — lean on
   that contrast everywhere.
 - **Tight, shared palette** (below) across all art for cohesion.
+- Touchstones for the pixel look: Fire Emblem (GBA) and Shining Force map
+  sprites — clean, readable medieval units — but on our dark palette.
 
 ## Palette
 
@@ -54,10 +61,11 @@ ballooning the roster's frame count. Add more only for marquee/legend units.
 The hard part is *consistency*, so bind every generation to this spec:
 
 1. **Generate** on the fixed palette and spec. Prompt skeleton:
-   > 24×24 pixel art sprite, 3/4 top-down view, [subject], dark misty medieval
-   > fantasy, limited palette (#14121c #241f2e #3d3c54 #5a6072 #9aa2b4 #bf5700
-   > #ffb03b #ffe8b0), strong readable silhouette, transparent background, no
-   > text, no border.
+   > 32×32 pixel art sprite, 3/4 top-down view, [medieval subject — e.g. "a
+   > man-at-arms in mail and a blue tabard with sword and round shield"], dark
+   > misty medieval fantasy, limited palette (#14121c #241f2e #3d3c54 #5a6072
+   > #9aa2b4 #bf5700 #ffb03b #ffe8b0), strong readable silhouette, transparent
+   > background, no text, no border.
 2. **Clean up by hand**: snap colors to the palette, fix stray/anti-aliased
    pixels (pixel art must have crisp edges — no blur), sharpen the silhouette,
    sit the figure on a consistent baseline.
@@ -66,13 +74,13 @@ The hard part is *consistency*, so bind every generation to this spec:
 
 ## Godot import spec
 
-- Format: PNG, 24×24, transparent background.
+- Format: PNG, 32×32, transparent background.
 - Import as texture with **filter off** (nearest-neighbor) and **mipmaps off** so
   it stays crisp when scaled up. (Set once in Godot's import defaults for the
   sprites folder.)
 - Location: `assets/sprites/units/<id>.png` (matches the unit/enemy `id` in the
   data files, so the sprite pipeline can find it by convention).
-- In combat, 24px sprites display centered on the 64px cell (scaled ~2×,
+- In combat, 32px sprites display centered on the 64px cell (scaled ~2×,
   nearest-neighbor). Overworld tokens can use the same or smaller.
 
 Until real sprites exist, combat uses the placeholder colored rectangles; the

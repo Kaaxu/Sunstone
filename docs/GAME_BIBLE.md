@@ -572,9 +572,11 @@ core before building anything else.
 - **Separate combat, map/travel, town, and meta-progression** as distinct systems
   that share the run state, rather than one tangled loop.
 
-**Art — CHOSEN (2026-08-03).** 24×24 pixel-art sprites, 3/4 top-down,
-silhouette-first, on a fixed cold-world / warm-light palette; produced
-AI-assisted then hand-cleaned. Chosen for producibility at volume (deep roster +
+**Art — CHOSEN (2026-08-03).** 32×32 pixel-art sprites, 3/4 top-down,
+**medieval-fantasy** subject (knights, men-at-arms, spearmen, archers, the
+King's Guard, mist-beasts; mail/plate/tabards, Solenne's sun heraldry),
+silhouette-first, on a fixed cold-world / warm-light palette; produced AI-assisted
+then hand-cleaned. Chosen for producibility at volume (deep roster +
 heavy enemy variety), per this section's original mandate. Full spec, palette,
 and pipeline: `docs/ART_STYLE.md`. See §14.
 
@@ -616,7 +618,8 @@ Design decisions resolving items from §12. Most recent first.
   - Capital: **Meridia** — the center; the Heartstone sits here.
   - King: **King Aurel**.
   - The player's frontier fortress (falls in the premise): **Dawnhold**.
-- **Art direction:** 24×24 pixel art, 3/4 top-down, silhouette-first, fixed
+- **Art direction:** 32×32 pixel art, 3/4 top-down, **medieval fantasy**
+  (knights/men-at-arms/tabards/heraldry, mist-beasts), silhouette-first, fixed
   cold-world / warm-light palette; AI-assisted then hand-cleaned. Full spec in
   `docs/ART_STYLE.md`. Placeholder rectangles remain until real sprites exist.
 
