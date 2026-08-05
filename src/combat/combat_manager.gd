@@ -14,18 +14,18 @@ extends Node2D
 
 enum State { PLAYER_TURN, ENEMY_TURN, GAME_OVER }
 
-const GRID_W := 8
-const GRID_H := 6
+const GRID_W := 12
+const GRID_H := 8
 
 const START_EMBERS := 8
 const MAX_EMBERS := 12
 const EMBERS_ZERO_CHIP := 2  # damage per player unit per round when Embers is 0
 
 const _DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-const _PLAYER_CELLS := [Vector2i(0, 2), Vector2i(1, 3), Vector2i(1, 1),
-		Vector2i(0, 4), Vector2i(0, 0), Vector2i(1, 5)]
-const _ENEMY_CELLS := [Vector2i(6, 1), Vector2i(7, 3), Vector2i(6, 4),
-		Vector2i(7, 1), Vector2i(6, 2)]
+const _PLAYER_CELLS := [Vector2i(1, 3), Vector2i(0, 4), Vector2i(1, 2),
+		Vector2i(0, 5), Vector2i(0, 2), Vector2i(1, 5)]
+const _ENEMY_CELLS := [Vector2i(10, 2), Vector2i(11, 4), Vector2i(10, 5),
+		Vector2i(11, 2), Vector2i(10, 3)]
 
 var grid: Grid
 var units: Array[CombatUnit] = []
@@ -33,7 +33,8 @@ var turn_queue: Array[CombatUnit] = []
 var turn_index: int = 0
 var round_number: int = 1
 var active: CombatUnit = null
-var reachable_cells: Dictionary = {}
+var reachable_cells: Dictionary = {}  # cells the active unit can move to (blue)
+var attack_cells: Dictionary = {}     # cells it could attack from move range (red)
 var state: State = State.PLAYER_TURN
 
 var embers: int = START_EMBERS  # the group's shared light, spent by abilities
@@ -41,6 +42,8 @@ var ability_armed: bool = false
 var _run_mode: bool = false
 
 var _info_label: Label
+var _ember_box: HBoxContainer
+var _ember_pips: Array[ColorRect] = []
 
 
 func _ready() -> void:
@@ -121,6 +124,58 @@ func _setup_ui() -> void:
 	_info_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.8))
 	layer.add_child(_info_label)
 
+	var cap := Label.new()
+	cap.text = "Embers"
+	cap.position = Vector2(560, 2)
+	cap.add_theme_font_size_override("font_size", 12)
+	cap.add_theme_color_override("font_color", Color(0.8, 0.75, 0.6))
+	layer.add_child(cap)
+	_ember_box = HBoxContainer.new()
+	_ember_box.position = Vector2(560, 20)
+	_ember_box.add_theme_constant_override("separation", 3)
+	layer.add_child(_ember_box)
+	for i in MAX_EMBERS:
+		var pip := ColorRect.new()
+		pip.custom_minimum_size = Vector2(14, 18)
+		_ember_box.add_child(pip)
+		_ember_pips.append(pip)
+	_update_embers_ui()
+
+
+## Recolor the ember pips: amber = available, orange = will be spent by the armed
+## ability, dark = empty. Makes charge cost visible before you commit.
+func _update_embers_ui() -> void:
+	if _ember_pips.is_empty():
+		return
+	var armed_cost := 0
+	if ability_armed and active != null and active.data.ability_id != "":
+		var ab := Database.get_ability(active.data.ability_id)
+		if ab != null:
+			armed_cost = min(embers, ab.charge_cost)
+	for i in _ember_pips.size():
+		var pip: ColorRect = _ember_pips[i]
+		if i >= embers:
+			pip.color = Color(0.18, 0.17, 0.22)
+		elif armed_cost > 0 and i >= embers - armed_cost:
+			pip.color = Color(0.95, 0.45, 0.20)
+		else:
+			pip.color = Color(1.0, 0.69, 0.23)
+
+
+## A floating "-N" that rises and fades where damage lands.
+func _spawn_damage(cell: Vector2i, amount: int, color: Color = Color(1, 1, 1)) -> void:
+	var lbl := Label.new()
+	lbl.text = "-%d" % amount
+	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.add_theme_color_override("font_color", color)
+	lbl.z_index = 200
+	lbl.position = grid.cell_to_world(cell) + Vector2(-8, -22)
+	add_child(lbl)
+	var tw := create_tween()
+	tw.tween_property(lbl, "position:y", lbl.position.y - 26.0, 0.7)
+	tw.parallel().tween_property(lbl, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(lbl.queue_free)
+
 
 # --- Turn loop ---------------------------------------------------------------
 
@@ -181,15 +236,31 @@ func _apply_mist() -> void:
 	for u in units.duplicate():
 		if u.team == 0:
 			u.take_damage(EMBERS_ZERO_CHIP)
+			_spawn_damage(u.cell, EMBERS_ZERO_CHIP, Color(0.7, 0.8, 1.0))
 			if not u.is_alive():
 				_kill(u)
 
 
 func _recompute_reachable() -> void:
-	if active != null and active.team == 0 and not active.has_moved:
+	reachable_cells = {}
+	attack_cells = {}
+	if active == null or active.team != 0:
+		return
+	if not active.has_moved:
 		reachable_cells = grid.reachable(active.cell, active.data.move_range)
-	else:
-		reachable_cells = {}
+	# Fire-Emblem-style threat range: every cell attackable from where the unit
+	# stands now or could move to.
+	var rng: int = active.data.attack_range
+	var origins: Array[Vector2i] = [active.cell]
+	origins.append_array(reachable_cells.keys())
+	for o: Vector2i in origins:
+		for dx in range(-rng, rng + 1):
+			for dy in range(-rng, rng + 1):
+				if abs(dx) + abs(dy) > rng:
+					continue
+				var t := Vector2i(o.x + dx, o.y + dy)
+				if grid.in_bounds(t) and t != active.cell and not reachable_cells.has(t):
+					attack_cells[t] = true
 
 
 # --- Player input ------------------------------------------------------------
@@ -263,6 +334,7 @@ func _move_unit(u: CombatUnit, cell: Vector2i) -> void:
 
 func _attack(attacker: CombatUnit, target: CombatUnit) -> void:
 	target.take_damage(attacker.data.attack)
+	_spawn_damage(target.cell, attacker.data.attack)
 	if attacker.team == 1 and target.team == 0 and attacker.data.charge_drain > 0:
 		embers = max(0, embers - attacker.data.charge_drain)
 	attacker.has_acted = true
@@ -280,6 +352,7 @@ func _use_ability(caster: CombatUnit, target: CombatUnit, ab: AbilityData) -> vo
 				victims.append(occ)
 	for v in victims:
 		v.take_damage(ab.power)
+		_spawn_damage(v.cell, ab.power, Color(1.0, 0.85, 0.4))
 	caster.has_acted = true
 	for v in victims:
 		if not v.is_alive():
@@ -433,6 +506,7 @@ func _return_to_map() -> void:
 
 
 func _update_label() -> void:
+	_update_embers_ui()
 	if _info_label == null or active == null:
 		return
 	var text := "Embers %d/%d      Round %d\n" % [embers, MAX_EMBERS, round_number]
@@ -469,25 +543,35 @@ func _draw() -> void:
 			draw_rect(r, Color(0.12, 0.11, 0.16), true)
 			draw_rect(r, Color(0.22, 0.20, 0.27), false, 1.0)
 
+	# Threat range (red) under movement range (blue); they never overlap.
+	for c: Vector2i in attack_cells.keys():
+		draw_rect(Rect2(c.x * cs, c.y * cs, cs, cs), Color(0.80, 0.26, 0.26, 0.16), true)
 	for c: Vector2i in reachable_cells.keys():
-		draw_rect(Rect2(c.x * cs, c.y * cs, cs, cs), Color(0.30, 0.50, 0.80, 0.22), true)
+		draw_rect(Rect2(c.x * cs, c.y * cs, cs, cs), Color(0.30, 0.52, 0.82, 0.24), true)
 
 	if active == null:
 		return
+	# Clear selection: bright double ring + a cursor chevron above the unit.
 	var a := active.cell
-	draw_rect(Rect2(a.x * cs, a.y * cs, cs, cs), Color(1.0, 0.69, 0.23), false, 3.0)
+	var ar := Rect2(a.x * cs, a.y * cs, cs, cs)
+	draw_rect(ar, Color(1.0, 0.75, 0.28), false, 3.0)
+	draw_rect(ar.grow(-4.0), Color(1.0, 0.9, 0.6, 0.5), false, 1.0)
+	var tip := Vector2(a.x * cs + cs / 2.0, a.y * cs - 4.0)
+	draw_colored_polygon(PackedVector2Array([
+			tip + Vector2(-7, -10), tip + Vector2(7, -10), tip]),
+			Color(1.0, 0.75, 0.28))
+
 	if active.team != 0 or active.has_acted:
 		return
-
 	if ability_armed and active.data.ability_id != "":
 		var ab := Database.get_ability(active.data.ability_id)
 		if ab != null:
 			for u: CombatUnit in units:
 				if u.team == 1 and Grid.distance(active.cell, u.cell) <= ab.range:
 					draw_rect(Rect2(u.cell.x * cs, u.cell.y * cs, cs, cs),
-							Color(1.0, 0.72, 0.20, 0.38), true)
+							Color(1.0, 0.72, 0.20, 0.42), true)
 	else:
 		for u: CombatUnit in units:
 			if u.team == 1 and _in_attack_range(active, u):
 				draw_rect(Rect2(u.cell.x * cs, u.cell.y * cs, cs, cs),
-						Color(0.85, 0.25, 0.25, 0.35), true)
+						Color(0.90, 0.22, 0.22), false, 2.5)

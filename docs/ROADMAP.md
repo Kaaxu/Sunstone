@@ -75,6 +75,27 @@ never breadth on an unproven core.
   tangled loop. Current layout: `src/combat`, later `src/map`, `src/town`,
   `src/meta`; shared state in `src/core`.
 
+## Combat clarity & fog — backlog (requested 2026-08-05)
+
+Combat must read clearly. Ordered plan; each increment is playable.
+
+**Now:**
+1. Larger grid (12×8, was 8×6). *Flag: diverges from §6b "keep fights punchy /
+   Into-the-Breach-sized" — larger + fog = more exploratory, longer fights; watch
+   run pacing.* — increment ①
+2. Fire-Emblem-style range: movement tiles (blue) + threat/attack tiles (red) for
+   the selected unit. — increment ①
+3. Clearer unit selection (strong highlight + cursor). — increment ①
+4. Charge/ember bar: current embers + how much an armed ability will spend
+   (ember → stamina → aging preview). — increment ②
+5. Floating damage numbers. — increment ②
+6. Fog of war + combat mist: enemies hidden until seen; unseen tiles are mist. —
+   increment ③
+
+**Later (user deferred):**
+- Terrain: impassable tiles + modifier tiles.
+- Animations: ability-select (BG3-style) and attack animations.
+
 ## Anti-boredom priority when expanding combat (Bible §6b)
 Enemy variety first → resource-cost depth second → synergy-over-numbers third →
 gear/levels last. Do not lean on leveling/gear for freshness.
