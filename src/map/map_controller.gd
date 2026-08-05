@@ -187,9 +187,11 @@ func _town_leave() -> void:
 
 func _win() -> void:
 	var s := Run.state
+	Meta.add_delivery()  # a warning reached Meridia — raise the Alarm
 	s.over = true
 	s.won = true
-	s.message = "The warning reaches the King. He turns back from the trap."
+	s.message = "The warning reaches Meridia.\n%s\n\nAlarm %d/%d" % [
+		Meta.alarm_flavor(), Meta.state.alarm, Meta.state.alarm_max]
 	set_process(false)
 	_show_result()
 
@@ -206,9 +208,8 @@ func _lose(msg: String) -> void:
 func _show_result() -> void:
 	_paused = true
 	_clear_buttons()
-	_add_button("New run", func() -> void:
-		Run.new_run()
-		get_tree().reload_current_scene())
+	_add_button("Return to Meridia", func() -> void:
+		get_tree().change_scene_to_file("res://scenes/menu/menu.tscn"))
 	_update_hud()
 	queue_redraw()
 
