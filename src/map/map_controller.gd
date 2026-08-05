@@ -24,7 +24,7 @@ var _buttons: VBoxContainer
 var _target: Vector2
 var _has_target: bool = false
 var _paused: bool = false        # true while a town panel is open (modal)
-var _user_paused: bool = false   # true while the player has paused time
+var _user_paused: bool = true    # overworld starts paused; press space to move out
 var _time_scale: float = 1.0     # 1x / 2x / 3x overworld speed
 var _current_town: String = ""   # town we're currently standing in (avoid re-open)
 var _exposure: float = 0.0

@@ -44,6 +44,7 @@ var _run_mode: bool = false
 var _info_label: Label
 var _ember_box: HBoxContainer
 var _ember_pips: Array[ColorRect] = []
+var _dmg_labels: Array[Label] = []  # live damage forecast over targetable enemies
 
 
 func _ready() -> void:
@@ -160,6 +161,41 @@ func _update_embers_ui() -> void:
 			pip.color = Color(0.95, 0.45, 0.20)
 		else:
 			pip.color = Color(1.0, 0.69, 0.23)
+
+
+## Live forecast: the damage the active unit's current action (basic attack, or
+## the armed ability) would deal, shown over each enemy it can reach. Recreated
+## whenever targeting changes so it never renders behind a unit.
+func _update_dmg_preview() -> void:
+	for l in _dmg_labels:
+		l.queue_free()
+	_dmg_labels.clear()
+	if active == null or active.team != 0 or active.has_acted:
+		return
+	if ability_armed and active.data.ability_id != "":
+		var ab := Database.get_ability(active.data.ability_id)
+		if ab == null:
+			return
+		for u: CombatUnit in units:
+			if u.team == 1 and Grid.distance(active.cell, u.cell) <= ab.range:
+				_make_dmg_label(u.cell, ab.power, Color(1.0, 0.86, 0.45))
+	else:
+		for u: CombatUnit in units:
+			if u.team == 1 and _in_attack_range(active, u):
+				_make_dmg_label(u.cell, active.data.attack, Color(1.0, 0.78, 0.78))
+
+
+func _make_dmg_label(cell: Vector2i, amount: int, color: Color) -> void:
+	var lbl := Label.new()
+	lbl.text = str(amount)
+	lbl.add_theme_font_size_override("font_size", 16)
+	lbl.add_theme_color_override("font_color", color)
+	lbl.add_theme_constant_override("outline_size", 5)
+	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	lbl.z_index = 150
+	lbl.position = grid.cell_to_world(cell) + Vector2(-8.0, -8.0)
+	add_child(lbl)
+	_dmg_labels.append(lbl)
 
 
 ## A floating "-N" that rises and fades where damage lands.
@@ -507,6 +543,7 @@ func _return_to_map() -> void:
 
 func _update_label() -> void:
 	_update_embers_ui()
+	_update_dmg_preview()
 	if _info_label == null or active == null:
 		return
 	var text := "Embers %d/%d      Round %d\n" % [embers, MAX_EMBERS, round_number]
