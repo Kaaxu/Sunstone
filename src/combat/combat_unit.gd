@@ -1,8 +1,9 @@
 class_name CombatUnit
 extends Node2D
-## A unit instance on the combat board: its runtime state plus placeholder
-## rendering (a colored square — programmer art per Section 13). Its definition
-## lives in [UnitData]; this is the live, mutable copy for one fight.
+## A unit instance on the combat board: its runtime state plus rendering. If a
+## 32x32 sprite exists at res://assets/sprites/units/<id>.png it is drawn;
+## otherwise it falls back to the placeholder colored square (programmer art).
+## See docs/ART_STYLE.md.
 ##
 ## max_health is copied here (not read from the shared UnitData resource) because
 ## flaring can permanently lower it for the rest of the run — "aging", rung 3 of
@@ -19,8 +20,11 @@ var max_stamina: int
 var has_moved: bool = false
 var has_acted: bool = false
 
+var _texture: Texture2D = null
+
 const _PLAYER_COLOR := Color(0.27, 0.47, 0.72)
 const _ENEMY_COLOR := Color(0.66, 0.24, 0.28)
+const _SPRITE_DISPLAY := 64.0  # 32px art shown at 2x (integer scale = crisp)
 
 
 func setup(unit_data: UnitData, unit_team: int, start_cell: Vector2i) -> void:
@@ -31,6 +35,18 @@ func setup(unit_data: UnitData, unit_team: int, start_cell: Vector2i) -> void:
 	health = unit_data.max_health
 	max_stamina = unit_data.max_stamina
 	stamina = unit_data.max_stamina
+	texture_filter = TEXTURE_FILTER_NEAREST  # keep pixel art crisp when scaled
+	_load_sprite()
+
+
+func _load_sprite() -> void:
+	if data == null or data.id == "":
+		return
+	var path := "res://assets/sprites/units/%s.png" % data.id
+	if ResourceLoader.exists(path):
+		var t := load(path)
+		if t is Texture2D:
+			_texture = t
 
 
 func reset_turn() -> void:
@@ -48,23 +64,31 @@ func take_damage(amount: int) -> void:
 
 
 func _draw() -> void:
-	var half := Grid.CELL_SIZE * 0.5 - 6.0
-	var body := Rect2(-half, -half, half * 2.0, half * 2.0)
-	var col := _PLAYER_COLOR if team == 0 else _ENEMY_COLOR
-	draw_rect(body, col, true)
-	draw_rect(body, col.darkened(0.4), false, 2.0)
-
 	var font := ThemeDB.fallback_font
-	# Role initial in the center.
-	draw_string(font, Vector2(-7, 6), _role_letter(), HORIZONTAL_ALIGNMENT_LEFT,
-			-1, 20, Color.WHITE)
-	# Health above the unit.
-	var hp := "%d/%d" % [health, max_health]
-	draw_string(font, Vector2(-half, -half - 4), hp, HORIZONTAL_ALIGNMENT_LEFT,
-			-1, 12, Color(0.9, 0.9, 0.9))
-	# Stamina below (only for units that have any).
+	var half := Grid.CELL_SIZE * 0.5 - 6.0
+
+	if _texture != null:
+		var d := _SPRITE_DISPLAY
+		draw_texture_rect(_texture, Rect2(-d / 2.0, -d / 2.0, d, d), false)
+	else:
+		var body := Rect2(-half, -half, half * 2.0, half * 2.0)
+		var col := _PLAYER_COLOR if team == 0 else _ENEMY_COLOR
+		draw_rect(body, col, true)
+		draw_rect(body, col.darkened(0.4), false, 2.0)
+		draw_string(font, Vector2(-7, 6), _role_letter(), HORIZONTAL_ALIGNMENT_LEFT,
+				-1, 20, Color.WHITE)
+
+	# Health, top. Backed by a dark strip when drawn over a sprite.
+	if _texture != null:
+		draw_rect(Rect2(-half - 2.0, -half - 13.0, half * 2.0 + 4.0, 14.0), Color(0, 0, 0, 0.5))
+	draw_string(font, Vector2(-half, -half - 3.0), "%d/%d" % [health, max_health],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.9, 0.9, 0.9))
+
+	# Stamina, bottom (only for units that have any).
 	if max_stamina > 0:
-		draw_string(font, Vector2(-half, half + 14), "S %d/%d" % [stamina, max_stamina],
+		if _texture != null:
+			draw_rect(Rect2(-half - 2.0, half + 1.0, half * 2.0 + 4.0, 14.0), Color(0, 0, 0, 0.5))
+		draw_string(font, Vector2(-half, half + 12.0), "S %d/%d" % [stamina, max_stamina],
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.55, 0.8, 0.65))
 
 
