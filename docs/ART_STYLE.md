@@ -85,3 +85,22 @@ The hard part is *consistency*, so bind every generation to this spec:
 
 Until real sprites exist, combat uses the placeholder colored rectangles; the
 sprite pipeline will fall back to those when a unit has no sprite file.
+
+## Starter shot list
+
+The units currently in the game (ids match `data/units.json` / `data/enemies.json`;
+save each as `assets/sprites/units/<id>.png`, 32×32). One-line medieval subject
+each — feed into the prompt skeleton above:
+
+| id | file | subject |
+|---|---|---|
+| `warden` | warden.png | heavy man-at-arms in plate + blue tabard, tall shield and sword — frontline tank |
+| `skirmisher` | skirmisher.png | light footman in mail, no shield, falchion, quick stance — mid skirmisher |
+| `ranger` | ranger.png | sunblessed archer in a hooded cloak with a longbow, faint amber glow at the hand/quiver — backline |
+| `footman` | footman.png | plain levy in gambeson with spear and small round shield — cheap town recruit |
+| `mist_crawler` | mist_crawler.png | low four-limbed mist-beast, hunched and skittering, faint red eyes |
+| `shade_stalker` | shade_stalker.png | tall thin mist-wraith, fast and reaching, amber light-leeching wisps |
+| `grasping_dark` | grasping_dark.png | big hulking mist-beast, many grasping arms, slow and heavy |
+
+Player units read as Solenne's soldiery (mail/plate/tabards, sun heraldry on
+shields); mist-beasts read as Shroud-spawn (dark silhouettes, red eyes, no armor).
