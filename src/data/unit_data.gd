@@ -21,6 +21,7 @@ const ROLE_FRONTLINE := "frontline"  # tank / fighter
 @export var attack_range: int = 1  # in cells (Manhattan)
 @export var move_range: int = 3    # cells per turn
 @export var speed: int = 5         # higher acts first
+@export var vision: int = 3        # fog-of-war sight radius (Chebyshev); players
 ## Id of this unit's signature ability (see AbilityData), or "" for none.
 @export var ability_id: String = ""
 ## Sunstone Charge this unit drains from the player group on a hit (enemies).
@@ -41,6 +42,7 @@ static func from_dict(unit_id: String, d: Dictionary) -> UnitData:
 	u.attack_range = int(d.get("attack_range", 1))
 	u.move_range = int(d.get("move_range", 3))
 	u.speed = int(d.get("speed", 5))
+	u.vision = int(d.get("vision", 3))
 	u.ability_id = d.get("ability", "")
 	u.charge_drain = int(d.get("charge_drain", 0))
 	u.behavior = d.get("behavior", "")

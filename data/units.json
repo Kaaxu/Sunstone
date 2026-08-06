@@ -7,7 +7,8 @@
 		"attack": 9,
 		"attack_range": 1,
 		"move_range": 3,
-		"speed": 4
+		"speed": 4,
+		"vision": 3
 	},
 	"skirmisher": {
 		"display_name": "Skirmisher",
@@ -17,7 +18,8 @@
 		"attack": 8,
 		"attack_range": 2,
 		"move_range": 4,
-		"speed": 6
+		"speed": 6,
+		"vision": 3
 	},
 	"ranger": {
 		"display_name": "Ranger (sunblessed)",
@@ -28,7 +30,8 @@
 		"attack_range": 4,
 		"move_range": 3,
 		"speed": 8,
-		"ability": "piercing_light"
+		"ability": "piercing_light",
+		"vision": 4
 	},
 	"footman": {
 		"display_name": "Footman",
@@ -38,6 +41,7 @@
 		"attack": 7,
 		"attack_range": 1,
 		"move_range": 3,
-		"speed": 5
+		"speed": 5,
+		"vision": 3
 	}
 }

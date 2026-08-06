@@ -35,6 +35,7 @@ var round_number: int = 1
 var active: CombatUnit = null
 var reachable_cells: Dictionary = {}  # cells the active unit can move to (blue)
 var attack_cells: Dictionary = {}     # cells it could attack from move range (red)
+var visible_cells: Dictionary = {}    # cells any living player unit can see (fog)
 var state: State = State.PLAYER_TURN
 
 var embers: int = START_EMBERS  # the group's shared light, spent by abilities
@@ -177,11 +178,12 @@ func _update_dmg_preview() -> void:
 		if ab == null:
 			return
 		for u: CombatUnit in units:
-			if u.team == 1 and Grid.distance(active.cell, u.cell) <= ab.range:
+			if u.team == 1 and visible_cells.has(u.cell) \
+					and Grid.distance(active.cell, u.cell) <= ab.range:
 				_make_dmg_label(u.cell, ab.power, Color(1.0, 0.86, 0.45))
 	else:
 		for u: CombatUnit in units:
-			if u.team == 1 and _in_attack_range(active, u):
+			if u.team == 1 and visible_cells.has(u.cell) and _in_attack_range(active, u):
 				_make_dmg_label(u.cell, active.data.attack, Color(1.0, 0.78, 0.78))
 
 
@@ -234,6 +236,7 @@ func _start_turn() -> void:
 	ability_armed = false
 	active = turn_queue[turn_index]
 	active.reset_turn()
+	_update_visibility()
 	_recompute_reachable()
 	_update_label()
 	queue_redraw()
@@ -275,6 +278,27 @@ func _apply_mist() -> void:
 			_spawn_damage(u.cell, EMBERS_ZERO_CHIP, Color(0.7, 0.8, 1.0))
 			if not u.is_alive():
 				_kill(u)
+
+
+## Fog of war: the visible set is the union of every living player unit's sight
+## radius (Chebyshev). Enemies outside it are hidden.
+func _update_visibility() -> void:
+	visible_cells = {}
+	for u: CombatUnit in units:
+		if u.team == 0 and u.is_alive():
+			var v: int = u.data.vision
+			for dx in range(-v, v + 1):
+				for dy in range(-v, v + 1):
+					var c := Vector2i(u.cell.x + dx, u.cell.y + dy)
+					if grid.in_bounds(c):
+						visible_cells[c] = true
+	for u: CombatUnit in units:
+		if u.team == 1:
+			u.visible = visible_cells.has(u.cell)
+
+
+func _is_seen(u: CombatUnit) -> bool:
+	return u.team == 0 or visible_cells.has(u.cell)
 
 
 func _recompute_reachable() -> void:
@@ -340,10 +364,11 @@ func _handle_click(cell: Vector2i) -> void:
 	if ability_armed:
 		var ab := Database.get_ability(active.data.ability_id)
 		if ab != null and target != null and target.team == 1 \
+				and visible_cells.has(target.cell) \
 				and Grid.distance(active.cell, target.cell) <= ab.range:
 			_use_ability(active, target, ab)
 			ability_armed = false
-	elif target != null and target.team == 1:
+	elif target != null and target.team == 1 and visible_cells.has(target.cell):
 		if not active.has_acted and _in_attack_range(active, target):
 			_attack(active, target)
 	elif reachable_cells.has(cell) and not active.has_moved:
@@ -366,6 +391,8 @@ func _move_unit(u: CombatUnit, cell: Vector2i) -> void:
 	grid.set_occupant(cell, u)
 	u.position = grid.cell_to_world(cell)
 	u.has_moved = true
+	_update_visibility()
+	queue_redraw()
 
 
 func _attack(attacker: CombatUnit, target: CombatUnit) -> void:
@@ -427,6 +454,7 @@ func _kill(u: CombatUnit) -> void:
 	if u == active:
 		active = null
 	u.queue_free()
+	_update_visibility()
 
 
 func _in_attack_range(a: CombatUnit, b: CombatUnit) -> bool:
@@ -548,7 +576,9 @@ func _update_label() -> void:
 		return
 	var text := "Embers %d/%d      Round %d\n" % [embers, MAX_EMBERS, round_number]
 	if active.team != 0:
-		_info_label.text = text + "Enemy turn: %s" % active.data.display_name
+		var who: String = active.data.display_name if visible_cells.has(active.cell) \
+				else "something in the mist"
+		_info_label.text = text + "Enemy turn: %s" % who
 		return
 	text += "Your turn: %s   HP %d/%d   Stamina %d/%d\n" % [
 		active.data.display_name, active.health, active.max_health,
@@ -579,6 +609,8 @@ func _draw() -> void:
 			var r := Rect2(x * cs, y * cs, cs, cs)
 			draw_rect(r, Color(0.12, 0.11, 0.16), true)
 			draw_rect(r, Color(0.22, 0.20, 0.27), false, 1.0)
+			if not visible_cells.has(Vector2i(x, y)):
+				draw_rect(r, Color(0.05, 0.05, 0.09, 0.82), true)  # mist / fog
 
 	# Threat range (red) under movement range (blue); they never overlap.
 	for c: Vector2i in attack_cells.keys():
@@ -589,14 +621,16 @@ func _draw() -> void:
 	if active == null:
 		return
 	# Clear selection: bright double ring + a cursor chevron above the unit.
-	var a := active.cell
-	var ar := Rect2(a.x * cs, a.y * cs, cs, cs)
-	draw_rect(ar, Color(1.0, 0.75, 0.28), false, 3.0)
-	draw_rect(ar.grow(-4.0), Color(1.0, 0.9, 0.6, 0.5), false, 1.0)
-	var tip := Vector2(a.x * cs + cs / 2.0, a.y * cs - 4.0)
-	draw_colored_polygon(PackedVector2Array([
-			tip + Vector2(-7, -10), tip + Vector2(7, -10), tip]),
-			Color(1.0, 0.75, 0.28))
+	# Skipped for an enemy hidden in the mist, so it never gives away its cell.
+	if active.team == 0 or visible_cells.has(active.cell):
+		var a := active.cell
+		var ar := Rect2(a.x * cs, a.y * cs, cs, cs)
+		draw_rect(ar, Color(1.0, 0.75, 0.28), false, 3.0)
+		draw_rect(ar.grow(-4.0), Color(1.0, 0.9, 0.6, 0.5), false, 1.0)
+		var tip := Vector2(a.x * cs + cs / 2.0, a.y * cs - 4.0)
+		draw_colored_polygon(PackedVector2Array([
+				tip + Vector2(-7, -10), tip + Vector2(7, -10), tip]),
+				Color(1.0, 0.75, 0.28))
 
 	if active.team != 0 or active.has_acted:
 		return
@@ -604,11 +638,12 @@ func _draw() -> void:
 		var ab := Database.get_ability(active.data.ability_id)
 		if ab != null:
 			for u: CombatUnit in units:
-				if u.team == 1 and Grid.distance(active.cell, u.cell) <= ab.range:
+				if u.team == 1 and visible_cells.has(u.cell) \
+						and Grid.distance(active.cell, u.cell) <= ab.range:
 					draw_rect(Rect2(u.cell.x * cs, u.cell.y * cs, cs, cs),
 							Color(1.0, 0.72, 0.20, 0.42), true)
 	else:
 		for u: CombatUnit in units:
-			if u.team == 1 and _in_attack_range(active, u):
+			if u.team == 1 and visible_cells.has(u.cell) and _in_attack_range(active, u):
 				draw_rect(Rect2(u.cell.x * cs, u.cell.y * cs, cs, cs),
 						Color(0.90, 0.22, 0.22), false, 2.5)

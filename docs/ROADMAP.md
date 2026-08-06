@@ -89,8 +89,10 @@ Combat must read clearly. Ordered plan; each increment is playable.
 4. Charge/ember bar: current embers + how much an armed ability will spend
    (ember → stamina → aging preview). — increment ②
 5. Floating damage numbers. — increment ②
-6. Fog of war + combat mist: enemies hidden until seen; unseen tiles are mist. —
-   increment ③
+6. ✅ Fog of war + combat mist: player units have a Chebyshev sight radius
+   (`vision` stat); unseen tiles are shrouded in mist; enemies are hidden until
+   a unit sees them, and can't be targeted while hidden (nor does the turn label
+   name them — "something in the mist"). — increment ③ done
 
 **Later (user deferred):**
 - Terrain: impassable tiles + modifier tiles.
