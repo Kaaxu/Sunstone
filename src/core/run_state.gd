@@ -11,6 +11,8 @@ extends RefCounted
 ## Roster members persist across fights: [{ id: String, max_health: int }].
 ## max_health carries aging between battles; a dead member is removed (permadeath).
 var roster: Array = []
+var squad_id: String = ""
+var squad_name: String = ""
 
 var embers: int = 10       # rare light; spent on powers and braving the mist
 var max_embers: int = 12

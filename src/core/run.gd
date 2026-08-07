@@ -7,9 +7,17 @@ const WORLD_PATH := "res://data/world.json"
 var state: RunState = null
 
 
-func new_run() -> void:
+func new_run(squad_id: String = "messenger_company") -> void:
 	state = RunState.new()
-	state.roster = [_member("warden"), _member("skirmisher"), _member("ranger")]
+	state.squad_id = squad_id
+	var squad := Database.get_squad(squad_id)
+	if squad != null:
+		state.squad_name = squad.display_name
+		state.roster = []
+		for uid: String in squad.roster:
+			state.roster.append(_member(uid))
+	else:
+		state.roster = [_member("warden"), _member("skirmisher"), _member("ranger")]
 	state.embers = 10
 	state.max_embers = 12
 	state.hunted = false

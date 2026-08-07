@@ -263,7 +263,7 @@ func _update_hud() -> void:
 		return
 	var s := Run.state
 	var text := "SUNSTONE — the road to the capital\n"
-	text += "Embers %d/%d      Squad: %d" % [s.embers, s.max_embers, s.roster.size()]
+	text += "Embers %d/%d      %s (%d)" % [s.embers, s.max_embers, s.squad_name, s.roster.size()]
 	if s.hunted:
 		text += "      [HUNTED]"
 	text += "\n"

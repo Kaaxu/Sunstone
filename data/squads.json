@@ -1,0 +1,20 @@
+{
+	"messenger_company": {
+		"display_name": "Messenger Company",
+		"description": "Fast couriers. Weak in a fight - slip past what you can.",
+		"unlock_alarm": 0,
+		"roster": ["ranger", "skirmisher", "warden"]
+	},
+	"soldiers": {
+		"display_name": "Soldiers",
+		"description": "Frontier men-at-arms. Slower, but they hold a line.",
+		"unlock_alarm": 1,
+		"roster": ["warden", "footman", "footman", "skirmisher"]
+	},
+	"vanguard": {
+		"display_name": "Vanguard",
+		"description": "Veterans Meridia commits once it takes the warning seriously.",
+		"unlock_alarm": 2,
+		"roster": ["warden", "warden", "footman", "skirmisher", "ranger"]
+	}
+}

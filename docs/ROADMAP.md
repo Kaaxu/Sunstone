@@ -98,6 +98,18 @@ Combat must read clearly. Ordered plan; each increment is playable.
 - Terrain: impassable tiles + modifier tiles.
 - Animations: ability-select (BG3-style) and attack animations.
 
+## Meta depth (started 2026-08-05)
+
+Making Alarm *matter*, not just flavor. Plan:
+1. ✅ **Alarm-gated squad unlocks.** Data-driven squads (`data/squads.json`,
+   `SquadData`); the menu is now a squad-select — companies unlock at Alarm
+   thresholds (Messenger Company 0, Soldiers 1, Vanguard 2 — placeholder pacing,
+   tune in JSON). `Run.new_run(squad_id)` builds the roster from the chosen squad.
+2. ⬜ Map events / encounter nodes (FTL-style choices; the "sidequest unlocks"
+   layer for non-Alarm progression).
+3. ⬜ The King Aurel finale — a real end objective once Alarm is maxed (currently
+   reaching Meridia just keeps raising Alarm with no cap payoff).
+
 ## Anti-boredom priority when expanding combat (Bible §6b)
 Enemy variety first → resource-cost depth second → synergy-over-numbers third →
 gear/levels last. Do not lean on leveling/gear for freshness.
