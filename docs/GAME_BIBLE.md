@@ -623,6 +623,23 @@ Design decisions resolving items from §12. Most recent first.
   cold-world / warm-light palette; AI-assisted then hand-cleaned. Full spec in
   `docs/ART_STYLE.md`. Placeholder rectangles remain until real sprites exist.
 
+### 2026-08-05 — run-length target
+
+- **A full winning run targets ~60–90 minutes.** Genre calibration: longer than
+  Hades (~30 min, deliberately short for its meta), near Slay the Spire (~1–1.5h),
+  short of FTL's ~2h. Chosen over a 1–2h aspiration because turn-based tactics +
+  permadeath make the top of that range fatiguing/punishing; grow toward 2h later
+  if the content and failure-reward layer prove out.
+- **Implications this locks in:**
+  - The journey needs roughly **12–20 encounter nodes** across its regions (today
+    a run is ~5 min / one hop — that's the gap to close, later).
+  - **Enemy variety is non-negotiable** (§6b): ~10–15 fights per run means near-
+    identical fights would kill it.
+  - Long runs + permadeath + Alarm-only-on-delivery (§14) = a failed 80-minute run
+    yields zero Alarm. The **event/sidequest-unlock layer must give failed/partial
+    runs real progress**, or long failures feel like pure punishment. This is the
+    single most important thing to get right for long runs.
+
 - **Campaign shape (Alarm spine):** Each run's objective is to carry a warning
   to the **capital, Meridia**. A successful delivery raises **Alarm** (the meta
   spine) and unlocks better squads. The **campaign is won** only once Alarm is
