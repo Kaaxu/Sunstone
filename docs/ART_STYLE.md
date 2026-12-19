@@ -19,6 +19,10 @@ volume for a deep roster and heavy enemy variety (Bible §13). See §14 canon.
 - **Bleak world, defiant heart.** Cold, desaturated world; warm golden light is
   precious and rare. The core visual is *warm light against cold dark* — lean on
   that contrast everywhere.
+- **Two lights (v2).** Day is a pale white sun behind cloud: grey, misty, and
+  visible, so the overworld has things to look at. Night is true dark, seen only
+  by firelight and sunstones. The palette below was built for the dark; daytime
+  greys still need to be chosen.
 - **Tight, shared palette** (below) across all art for cohesion.
 - Touchstones for the pixel look: Fire Emblem (GBA) and Shining Force map
   sprites — clean, readable medieval units — but on our dark palette.

@@ -1,19 +1,25 @@
-# Sunstone — Game Bible
+# Sunstone — Game Bible (v2)
 
-> Canonical design document. Sections 0–12 are the design; Section 13 is the
-> build plan and is the entry point for anyone implementing. **Do not invent
-> answers to the Section 12 open questions** — flag them (tracked in
-> [ROADMAP.md](ROADMAP.md)).
+> Canonical design document for **version 2**, forked 2026-12-19. Version 1
+> (free-roam map, turn-based grid combat) is preserved on the `v1` branch.
+> **The code here is still the v1 game**; only the design has moved.
 
 A roguelike of light, sacrifice, and a kingdom dying from the edges in. You are
 one of many messengers racing to warn the King before he rides into a trap.
-Structure inspired by FTL. Tone inspired by Mistborn's mist-shrouded world.
+Structure inspired by FTL, combat by FTL and RimWorld, tone by Mistborn.
 
-If you are implementing this game: read **Section 13** first — it has the engine
-call, the vertical slice to build first, and architecture principles. Build the
-vertical slice before anything else; do not build breadth on an unproven core.
-Items in Section 12 are intentionally still open — don't invent answers, flag
-them.
+**The game in one paragraph.** Cross a dying, grey land by day and dread the
+night. Choose your routes, your load, and when to rest while shades hunt you.
+Fight short, pausable battles where your people act for themselves and you decide
+what to sacrifice.
+
+**How to read this document.** New v2 material is tagged:
+- **[Decided]**: agreed direction. Build to it.
+- **[Proposed]**: a suggested way to do it that has not been confirmed. Every
+  number in v2 material is a placeholder to tune, even under a Decided heading.
+
+Untagged text is carried over from v1 and still stands. Do not invent answers to
+the Section 12 open questions; flag them.
 
 ## 0. The Locked Premise
 
@@ -46,10 +52,10 @@ That stays sealed and leaks through the world.
 - **The advancing dark = the doom arriving.** As the Heartstone fails, the mist
   surges inward, consuming settlements behind you. Stakes made visible, not a
   random fog.
-- **The enemy's hunters = the pursuer.** The faction that set the trap knows a
-  warning got out and hunts the messengers to stop it reaching the King. THIS is
-  the FTL "Rebel fleet" — an intelligent pursuer with a reason to chase you
-  specifically. The mist is the terrain; the hunters are the chase.
+- **The shades = the pursuer.** **[Decided]** Elite enemies that hunt the
+  messengers across the map. This is the FTL "Rebel fleet". **[Proposed]** The
+  faction that set the trap is the one sending them, to stop the warning reaching
+  the King. The mist is the terrain; the shades are the chase.
 
 On the message itself (the Goradel lesson): keep the message PLAIN. Its grandeur
 comes from cost, dramatic irony, and total consequence, not from elaborate
@@ -65,31 +71,38 @@ what it is.
 
 ## 1. The World
 
-The sun is gone. A grey mist blankets the world, blocking the sky and swallowing
-anything left outside the protection of light. Civilization survives only through
-sunstones: golden stones that radiate warmth and push the mist away.
+**[Decided]** The sun is dying, not gone. By day it is a pale white disc behind
+endless cloud, in a grey sky over a misty land. You can see the world: ruins,
+forests, roads, far-off towns. Night is true dark.
+
+Civilization survives through sunstones: golden stones that radiate warmth and
+push the mist and the dark away. Daylight is enough to travel by, but it is too
+weak to keep anyone safe for long. A sunstone is what gets a town through the
+night.
 
 Every settlement exists because of its sunstone. A town's border is not a wall,
 it is the edge of the light. Outside it, farms fail, roads vanish, travelers
 disappear. The kingdom is slowly shrinking inward as territory is lost.
 
-**The Mist.** Constant, not cyclical — eternal shrouded dark rather than a nightly
-fog. Sunstones repel it. Unprotected areas eventually become lost, it grows
-thicker over time, and safe routes can become unusable overnight.
+**Day and night.** **[Decided]** Day is grey but visible; night is true dark.
+**[Proposed]** This cycle is the clock the whole journey runs on (§6). Days get
+shorter as the Heartstone fails, so later regions have less daylight. That is the
+difficulty curve and the story told through the same thing.
+
+**The Mist.** Always present, thin in places and thick in others. Sunstones repel
+it. It thickens over time, and safe routes can become unusable overnight.
 
 It saps, it does not instantly kill. Exposure drains vitality and strength rather
-than killing on contact (closer to Mistborn's uncanny mist than an instant-death
-wall). This is deliberate: the edge of the light is a gradient you can push into
-at a cost, not a hard wall. That is what creates real travel decisions — dash
-through mist to save time and arrive weakened, or take the long safe road.
-Mechanically this drain should share a currency with the tithe/charge economy so
-everything points at one resource.
+than killing on contact. The edge of the light is a gradient you can push into at
+a cost, not a hard wall, and that is what creates real travel decisions. The
+drain shares a currency with the tithe/ember economy so everything points at one
+resource.
 
 The kingdom's greatest enemy is not an army. It is the slow disappearance of the
 world.
 
 Open threads:
-- What is the mist — natural, magical, or alive? Has it always existed?
+- What is the mist: natural, magical, or alive? Has it always existed?
 - Is it growing stronger, or are the sunstones weakening? (Answer: both, see §3.)
 
 ## 2. Sunstones & The Death Economy
@@ -104,7 +117,7 @@ its whole civilization on sacrificing the future to survive the present.
 **Sunblessed.** Some who tithe emerge changed, granted supernatural power tied to
 the stone (light manipulation, mist resistance, strengthening a stone, combat).
 The gift consumes life. Whether the cost is paid once at blessing or continuously
-through use is answered mechanically below: using a power drains Sunstone Charge,
+through use is answered mechanically below: using a power drains embers,
 and hard tithes cost the user years.
 
 **Flaring (the risk ladder).** A sunblessed can flare their power, pushing past
@@ -117,7 +130,7 @@ Design it as a three-rung ladder so flaring stays frequently tempting, not
 hoarded (a permanent-only cost becomes the unused-elixir problem — nobody spends
 it):
 
-1. Spend stored light first (embers/Charge). Cheap, normal.
+1. Spend stored light first (embers). Cheap, normal.
 2. On empty, flaring costs recoverable stamina/health. Stings, but you bounce
    back, so players reach for it often.
 3. Pushed further, it burns max health, read narratively as the sunblessed aging
@@ -206,9 +219,23 @@ strength and vitality rather than simply tearing prey apart. That gives them a
 combat identity tied directly to the setting.
 
 Parked (promote a monster into a faction later if a good idea shows up):
-- The antagonist faction now has a concrete gameplay role: their hunters pursue
-  the messenger across the map (see §0). Who exactly they are is still open.
+- Who exactly the antagonist faction is remains open.
 - Do any monsters have hidden origins worth revealing?
+
+**Enemy tiers (v2).**
+- **Mist-beasts**: the ordinary monsters described above.
+- **Shades** **[Decided]**: elites that hunt you across the map. **[Proposed]** A
+  small set of distinct, named shades rather than a faceless pack, each breaking a
+  normal combat rule (ignores the front line, snuffs out embers). They barely move
+  by day and gain ground fast at night. Being caught means an elite fight, not an
+  instant loss.
+- **Pass bosses** **[Decided]**: something holds the pass at the end of certain
+  regions (§6). **[Proposed]** These can be the named shades themselves: one hunts
+  you through the region, then makes its stand at the pass, wounded if you already
+  hurt it on the road.
+
+Naming note: v1 has an ordinary enemy called the Shade Stalker. Rename it when
+shades are built, so "shade" always means an elite.
 
 ## 5. The Messenger & Roguelike Structure
 
@@ -220,6 +247,13 @@ another rider continues, and the kingdom's fate advances. This is not a time loo
 It is many attempts against one worsening situation, which is why permadeath needs
 no hand-wave here.
 
+**The fallen.** **[Decided]** At certain points, such as a pass held by a boss,
+you find the corpses of others who tried to get through. This shows "many riders,
+one crisis" in the world itself. See §6 for how it plays.
+
+**Named characters and death.** **[Decided]** A named character who dies in one
+run can appear in a later one. The game does not explain this.
+
 ## 6. The Journey
 
 Travel inward toward the capital through connected regions:
@@ -227,118 +261,153 @@ Travel inward toward the capital through connected regions:
 Frontier Fortress → Abandoned Villages → Border Keeps → Trade Roads → Inner
 Kingdom → Capital
 
-The mist reshapes the route constantly. At each step the player chooses:
-- **Safe route:** longer, fewer supplies and rewards, less charge drain.
-- **Mist route:** shorter, dangerous, unique encounters, heavier charge drain,
-  possible permanent consequences.
+**Map model.** **[Decided]** FTL-style nodes: branching paths with different
+routes to the end, and dark zones that need light to cross. Replaces v1's
+free-roam map.
 
-**Map model: FTL bones, Highfleet soul.** Discrete nodes you hop between (FTL,
-cheap and readable) rather than a continuous physical map (Highfleet, expensive).
-But borrow Highfleet's feeling of being hunted: the darkness (or a pursuer)
-advances across the nodes behind you on a clock. Linger too long and it catches
-up. This gives the "keep moving or die" tension without fuel modeling or radar
-evasion. A "lie low and let the pursuer pass" node can be added later if the core
-proves fun.
+**[Proposed] Structure.**
+- Four playable regions (Abandoned Villages to Inner Kingdom), each a small,
+  randomly generated branching map. You visit about 4-5 nodes in each.
+- All nodes and roads are visible from the start. What is *at* a node is visible
+  in the light and hidden in the dark.
+- Node types: fight, town, event, ruin to scavenge, and the region's exit.
+- Backtracking is allowed and costs a hop.
 
-Combat: turn-based tactical, grid-based (Battle Brothers direction). Full detail
-in §6b.
+**[Proposed] Roads: embers buy time.**
+
+| Road | Ember cost by day | Trade-off |
+|---|---|---|
+| Open | 0 | Safe, but the long way round |
+| Mist | 1 | More direct; you can't see what is at the far end |
+| Deep dark | 3 | Skips ahead; rare events and recruits, worst fights |
+
+With no embers you can still take a dark road, but someone pays in max HP. You
+are never stuck, and there is no sudden exposure death.
+
+**[Proposed] Day and night.** Each day holds a limited number of hops, set by the
+squad's load (§7). At night every road is dark and costs embers. Each dusk asks:
+- **Camp:** recover stamina and burn a few embers; the shades close in.
+- **Push on:** keep your lead; spend more embers and get more tired.
+- **Reach a town:** rest safely, if the day was planned well enough.
+
+Whether night travel is a desperate gamble or a normal option is open (§12).
+
+### 6a. The Passes
+
+**[Decided]** Certain sections end at a pass with a boss or similar threat
+blocking it, and the corpses of those who failed lie in front of it.
+
+**[Proposed] What the corpses do.**
+- **They warn.** The way they died hints at the threat: scorched bodies mean fire,
+  bodies all facing away mean something came from behind.
+- **Some are yours.** A squad that died there in an earlier run is found by name:
+  "Tomas, spearman. Reckless."
+- **They leave something.** Recover one item from your fallen squad, or a note
+  that permanently reveals one of the boss's attacks.
+- Each pass draws from two or three possible bosses so runs vary.
+
+This gives failed runs a benefit made of knowledge and one item, not permanent
+stat growth (§7b).
 
 ### 6b. Combat
 
-**Chosen direction:** turn-based grid tactics, Battle Brothers-style, at small
-scale. Turn order by Speed, classic RPG stats, variable squad sizes deployed onto
-a compact grid (Into-the-Breach-sized, NOT Battle-Brothers-large, to keep fights
-punchy for a roguelike with many battles per run). Three roles map to
-reach/position: backline (ranged), mid (skirmisher / long melee), frontline (tank
-/ fighter). Limited movement per turn. Sunblessed abilities cost Charge/life to
-use.
+**[Decided]** Pausable, real-time auto-combat with light commands. Characters act
+for themselves; you tell them what to do or target when it matters. RimWorld's
+control, FTL's pausing. Replaces v1's turn-based grid tactics.
 
-Why grid over Darkest Dungeon: the instinct kept returning to maneuver-based
-combat (positioning as the pleasure) rather than defending a fixed formation.
-Grid also absorbs variable squad sizes gracefully — a squad of three or seven is
-just different unit counts on the same board, where a fixed rank line gets awkward
-at the extremes. Rows/positions define role and reach; they must NOT become a
-rank-shuffle puzzle where you fight to reform your line every turn. Position
-changes slowly and by choice.
+**[Proposed] Flow.**
+1. **Before:** place the squad on the grid.
+2. **During:** everyone moves and attacks on their own. Pause at any time.
+3. **You:** give a few commands and decide what light to spend.
 
-Two warnings attached to this choice (do not ignore):
+**[Proposed] Commands**, all usable while paused:
+- **Move here:** go there, hold it, and fight from it.
+- **Target this:** focus one enemy until it is dead.
+- **Use skill:** a class skill, paid in stamina (§8b).
+- **Use light:** an ember action or sunblessed power, paid in embers, then stamina,
+  then max HP (the §2 flare ladder).
+- **Fall back:** one person or the whole squad.
 
-1. **Protect the resource layer.** A rich grid pulls player attention toward
-   maneuver and can bury the sacrifice/resource drama the whole game is built on.
-   Battle Brothers itself has almost no agonizing-spend layer. So deliberately
-   keep sunblessed abilities genuinely expensive and make Charge drain matter
-   inside fights, so "what do I spend" stays as loud as "where do I move."
-2. **Prototype early.** Grid tactics is the biggest, most engineering-heavy system
-   in the game (pathfinding, movement, LoS, terrain, AI). Build a tiny playable
-   version BEFORE building regions and roster on top of it. If maneuver +
-   resource-spend feels good together, commit. If the grid smothers the theme,
-   strip toward a tighter Darkest-Dungeon formation and keep resources in front.
-   Darkest Dungeon's tighter model is the documented fallback.
+Without an order, each person follows their role: frontliners hold the line,
+skirmishers chase weak targets, ranged units keep their distance.
 
-Scope discipline for the first grid build (hold the fiddly systems as later
-additions):
-- **Movement:** limited per turn (not free across the board) — this is what makes
-  position a real choice.
-- **Flanking:** simple to start (attacked from two sides = penalty). Directional
-  facing can come later.
-- **Terrain:** minimal or none at first (clean grids). Terrain multiplies
-  per-encounter design work; add it as enrichment once core combat is fun.
+**Skills cost stamina; light costs embers.** **[Decided]** Ordinary people have
+normal class skills, and anyone can use embers in simple ways:
+- **Flare:** light an area, weakening shades and revealing what is hidden.
+- **Kindle:** coat a weapon in light for a few seconds of extra damage.
+- **Rekindle:** get a downed teammate back on their feet.
 
-**Anti-boredom** (applies to whichever combat model wins): combat gets boring when
-the optimal move never changes. Keep it fresh, in priority order:
+Sunblessed do far more with the same embers. **[Decided]** Each skill has an auto
+switch: on, the character uses it when it makes sense; off, the player triggers it.
+Embers are never spent without the player's order.
 
-1. **Enemy variety is the #1 tool.** Build 15–20 distinct enemy behaviors
-   (punishes backline, scales over time, must be killed in order, shields allies,
-   drains your Charge, etc.). Each new enemy is a new puzzle that recombines your
-   existing abilities. Invest here BEFORE gear or levels.
-2. **Resource cost as depth.** Every ability spends life/Charge, and Charge drains
-   just from being in the mist. "Can I afford this?" makes the same fight play
-   differently depending on run state. Free depth from systems already designed.
-3. **Growth via new abilities and synergy, not bigger numbers.** Characters gain a
-   few new abilities over a run (FTL/Spire-scale, not a long RPG curve), each
-   opening new combos (one marks a target, another bonus-hits marked; a tank pulls
-   enemies into a skirmisher's AoE). Synergy is the good version of "getting
-   stronger" — it changes decisions, not just values.
-4. **Gear/levels are the WEAKEST lever, lean on them lightly.** Occasional,
-   situational items from towns (a rare tool that changes playstyle, not a +1
-   treadmill). Most long-term growth is already handled by metaprogression
-   unlocking new squads/characters (variety across runs, not power within one). No
-   deep gear or leveling system needed.
+**The test.** An easy fight should need almost no commands; a shade fight should
+need many. If the player is constantly correcting people, the AI is bad. If they
+never step in, the fight is boring.
 
-## 7. Resources & The Core Meter
+**[Proposed] Scope.**
+- A player squad of 3-5 people, and fights of about 1-2 minutes.
+- Simple cover and doorways, so "move here" matters.
+- Not included: RimWorld's detailed injuries and long-range shootouts.
+- People go **down** at 0 HP before they die, and can be carried out at the cost
+  of slowing the rescuer.
 
-**Sunstone Charge** is the central meter (Sunstone's answer to FTL's hull). It
-represents your group's protection from the mist and it depletes from two sources:
+**Protect the resource layer.** Carried over from v1 and now more important: in
+combat that runs itself, deciding what to spend is the player's main job. Keep
+powers expensive and the choice loud.
 
-1. Passively while traveling, faster in heavier mist.
-2. Actively when a sunblessed power is used.
+**Anti-boredom**, in priority order:
+1. **Enemy variety is the #1 tool.** Distinct behaviors, not stat clones. With
+   fewer inputs per fight, this matters even more than it did in v1.
+2. **Resource cost as depth.** "Can I afford this?" makes the same fight play
+   differently depending on the state of the run.
+3. **Squad makeup:** classes, traits, and skills that change behavior.
+4. **Gear as a trade-off** (§7), never a +1 treadmill.
 
-When charge hits zero, the mist gets in. That is your fail-state pressure.
+## 7. Resources & The Core Meters
 
-Refilling charge is a tithe. At settlements, a crew member or a local offers years
-to recharge the stone. Every refuel carries a moral cost, not just a transaction.
-This is what keeps the death economy a system the player feels, not just lore they
-read.
+**Embers** are the central resource: the light you carry. They pay for dark roads,
+nights, ember actions in combat, and sunblessed powers. v1's separate "Sunstone Charge" name is retired.
 
-Other resources:
-- **Supplies** (food, medicine, equipment)
-- **Morale** (willingness to continue)
-- **Gold** (repairs, recruitment, supplies) — gold buys things, life buys light.
-  Keep them separate.
+Refilling is a tithe. At settlements, a crew member or a local offers years to
+recharge your light. Every refuel carries a moral cost, not just a transaction.
+
+**Stamina and tiredness.** **[Decided]** People get tired. **[Proposed]** There is
+one stamina pool per person, used everywhere: travel drains it, rest restores it,
+class skills spend it, and light draws on it when embers run out. A tired squad
+fights slower and can use fewer skills. No separate fatigue meter.
+
+**Weight and speed.** **[Decided]** Gear has weight, and equipment affects speed.
+**[Proposed]** Keep it coarse: the squad has a load level, not a kilo count.
+
+| Load | Hops per day |
+|---|---|
+| Light | 5 |
+| Medium | 4 |
+| Heavy | 3 |
+
+Armor, supplies, and spare embers add load. Heavy gear also slows that person's
+movement and attacks in combat.
+
+**Other resources.**
+- **Gold** buys things; life buys light. Keep them separate.
+- **Supplies** **[Proposed]** matter only when you camp.
+- **Morale** **[Proposed]** is not a journey meter. It exists only inside fights,
+  as how steady people are against fear.
+
+Watch the total: embers, stamina, load, daylight, and shade distance are already a
+lot to track. Anything new should replace something.
 
 Gameplay loop: Choose route → Travel → Encounter → Decision → Combat / Event →
-Resources / Upgrades → Continue.
+Rest or push on → Continue.
 
-**Towns & settlements (Highfleet-style stops with tradeoffs).** Settlement nodes
-are where you refuel Charge (at a tithe cost), recruit, resupply, and occasionally
-pick up a situational item or a rumor. Borrow Highfleet's tension: stopping is
-itself a tradeoff. Time spent in a town is ground lost — the hunters close and the
-King rides further while you linger. Don't make towns identical shops; make each
-one a small situation with personality:
-- A town with a big sunstone offers cheap Charge, but the enemy watches it.
+**Towns & settlements.** Where you refuel embers (at a tithe cost), rest safely,
+recruit, and resupply. Stopping is itself a tradeoff: the shades close in while
+you linger. Make each town a small situation with personality, not an identical
+shop:
+- A town with a big sunstone offers cheap light, but the enemy watches it.
 - A desperate town has little to give, but a rare recruit.
-- A proud town won't tithe to strangers. Variety in stops is an anti-boredom tool
-  for the between-combat layer, the same way enemy variety is for combat.
+- A proud town won't tithe to strangers.
 
 ### 7b. Progression & Metaprogression
 
@@ -402,6 +471,10 @@ Two rules to keep the Alarm arc healthy:
 2. **Progress counts, not just wins.** Alarm itself advances only on delivered
    warnings (§14), but partial/failed runs must still visibly move the world via
    event/sidequest unlocks — so failure stays meaningful and fits the fiction.
+   **[Proposed]** The fallen at the passes (§6a) are the main way v2 does this.
+
+**[Proposed] Campaign length.** v1 needs 10 deliveries to fill Alarm. At 40-60
+minutes a run that is 7-10 hours of successful runs alone; try about 5.
 
 Known risk: pure unlock-based meta can feel like "slightly different ships
 repeating a short trip" (a real FTL criticism). The fix is NOT power creep — it's
@@ -410,28 +483,69 @@ one feels like a new game.
 
 ## 8. Characters
 
-Both flavor and mechanics matter equally, and the target is a deep roster (10+).
-To keep that survivable for a first build, characters come in tiers.
+**[Decided]** Most of the squad are ordinary, random people with a class. Rarer
+finds and fixed named characters stand out against them.
 
-**Design rule:** Every named character should bend the Sunstone Charge economy in
-a distinct way, not just offer flat stat bonuses. Cool-looking and mechanically
-distinct is what makes a character memorable.
+1. **Common folk:** spearman, swordsman, archer, and similar. Random name, random
+   trait.
+2. **Specialists:** unusual classes found along the way, such as a greatsword
+   fighter. **[Proposed]** Own skill tree; name and trait are still random.
+3. **Named characters:** special people who are always the same, with nothing
+   randomized. **[Proposed]** Met through specific events, often on dangerous
+   routes.
 
-Example directions:
-- High power, brutal charge drain — a high-risk gamble.
-- Can tithe on the move, refilling charge mid-route at a life cost.
-- A mist-walker who slows passive drain, opening dangerous routes.
-- A non-blessed veteran who costs no charge at all — the reliable anchor.
+**[Proposed] First build:** four common classes, two specialists, about eight
+traits, one named character.
 
-**Tier 1 — Legends (a few, deep).** Full art, unique mechanic, dialogue, and story
-ties to the trap and the King. Earned through progression (Model 2) or locked
-inside specific events (Model 3). Avoid pure random recruitment for these — a
-coin-flip legend feels cheap.
+### 8a. Traits
 
-Starting concepts:
+**[Decided]** Each person has a trait that affects how they act, with upsides and
+downsides. **[Proposed]** The rule: every trait gives something, costs something,
+and changes behavior you can see.
+
+| Trait | Gives | Costs |
+|---|---|---|
+| **Reckless** | More damage | More likely to be hit; chases fleeing enemies |
+| **Loyal** | Steadies nearby allies | Won't retreat while a teammate is down |
+| **Cautious** | Harder to hit | Slow to engage; backs off when hurt |
+| **Greedy** | Finds extra loot | Adds load |
+| **Night-born** | No penalties in the dark | Tires faster by day |
+
+Reckless and Loyal are Decided; the others are Proposed. When a trait blocks an
+order, the button must say why: "Won't leave Tomas."
+
+### 8b. Class Skills & Skill Trees
+
+**[Decided]** Ordinary classes have their own skills, such as a shieldbearer's
+taunt or a greatsword's area combo. **[Proposed]** Each class starts with one
+signature skill, designed to set up or pay off someone else's:
+
+| Class | Signature skill |
+|---|---|
+| Shieldbearer | **Taunt:** nearby enemies must attack them |
+| Spearman | **Brace:** stops a charge and knocks the attacker back |
+| Swordsman | **Riposte:** blocks the next hit and strikes back |
+| Archer | **Pin:** holds one enemy in place |
+| Greatsword (specialist) | **Reaping combo:** three wide swings, each hitting harder |
+
+**[Decided]** Characters have basic skill trees. **[Proposed]** Details:
+- One branch can upgrade the signature skill, the other can change behavior.
+- Two branches of three skills per class; about 3-4 picks per person per run.
+- Skills change how someone behaves, not just their numbers. Example, for a
+  frontliner: *Guardian* (steps in front of hurt allies, taunts, can't be moved)
+  or *Breaker* (charges the biggest enemy, knocks back, stronger when wounded).
+- Skills are picked when resting, which gives stopping another reward.
+- Skills die with the character. Later recruits arrive with a skill or two, so a
+  late death is not a death spiral.
+
+### 8c. Named Character Concepts (parked)
+
+Kept as placeholders. **Not confirmed as characters we want**; don't build on them
+yet.
+
 - **Ser Halden, the Last Rider.** King's Guard who was with the King's column and
   turned back to carry the warning himself. Knows the route the King took. Strong
-  in combat but haunted (morale penalties). His presence hints at what lies ahead.
+  in combat but haunted. His presence hints at what lies ahead.
 - **The Ashen Woman.** A sunblessed so drained by past tithes that she is
   physically ancient. Devastating power, but every use visibly ages her toward
   death. The tragic gamble.
@@ -439,26 +553,14 @@ Starting concepts:
   blessed or killed him, and is neither. Cheap to keep, unsettling, and a lore
   thread: why won't the stone take from him?
 
-**Tier 2 — Bench (wider, lighter).** "Cool archetype" characters. Mechanically
-distinct via the charge economy, but lighter on writing — a line or two of flavor
-rather than a full arc. This is how you reach a deep roster without drowning in
-scope. Put the archetypes you simply like the look and feel of here.
+**Design rule for any named character:** they should bend the ember economy in a
+distinct way, not just offer flat stat bonuses.
 
-**How named characters enter a run.** Recommended mix:
-- **Unlockable roster (spine):** earn legends permanently through play, then they
-  can appear or be chosen in later runs. Fits the "different groups answering the
-  call" theme.
-- **Event-locked (surprise):** a few legends live inside specific node events,
-  rewarding exploration of dangerous routes.
+### 8d. Sunblessed
 
-**Sunblessed are rare, and a LATER layer.** Sunblessed are not available from run
-one. Early runs are ordinary couriers and squads learning the mist; sunblessed is
-the game opening up in a second act. Gate them behind an accomplishment, not a run
-counter (reach a region, survive a specific event), so the first sunblessed
-entering your roster feels like a threshold you crossed, not a timer that expired.
-This is the "Crystal Cruiser" tier of the progression (see §7b). Holding blessed
-powers back also gives the mist/vitality economy room to grow instead of spending
-your best toys immediately.
+Sunblessed are rare, and a later layer. They are not available from run one. Gate
+them behind an accomplishment, not a run counter, so the first one to join feels
+like a threshold you crossed (the "Crystal Cruiser" tier, §7b).
 
 ## 9. Squads (base crew)
 
@@ -497,29 +599,22 @@ cozy. See §14.
 
 ## 12. Open Questions (parking lot) — DO NOT invent answers
 
-**Resolved** (see §14 for details):
-- ~~Name for the kingdom, the capital, and the King.~~ → Solenne / the Sunlands,
-  Meridia, King Aurel; frontier fort **Dawnhold**.
-- ~~What exactly is the physical message object.~~ → A carved **proof-relic**.
-- ~~Does the player carry a portable sunstone as the "ship"?~~ → The party carries
-  **embers** (portable light); the *message* is a separate relic.
-- ~~Tone target.~~ → Bleak world, defiant heart.
-- ~~What counts toward the meta-meter (now **Alarm**, not "belief").~~ →
-  **Delivered warnings only**; other progression comes from event/sidequest
-  unlocks.
+**New in v2:**
+- Is night travel a desperate gamble or a normal option? (Leaning: gamble.)
+- Do roads go dark during a run as the shades advance?
+- Can you spend an ember to scout a dark node?
+- Is the first pass boss one of the named shades, or its own thing?
+- Do we want the three parked named characters (§8c) at all?
+- How many deliveries should fill Alarm? (Leaning: about 5.)
 
-**Still open:**
+**Carried over:**
 - What relights the Heartstone, and is relighting it the right thing to do?
 - How is the King the linchpin, specifically (strongest sunblessed, or sole anchor
   of the Heartstone)?
-- How many Tier 1 legends vs Tier 2 bench for the first build?
 - Which squads get marquee unique starts beyond King's Guard, and what is each
   one's one-line objective?
 - One shared kingdom map with varied start/goal nodes, or bespoke maps per marquee
   squad? (Start shared/cheap.)
-- ~~Relic-vs-Alarm reconciliation / delivery-vs-win.~~ → RESOLVED (§14): Alarm
-  spine — deliver to Meridia to raise Alarm, reach King Aurel (gated by Alarm)
-  to win; the relic authenticates, corroboration convinces.
 
 ## 13. Production & Build Plan (read this first if you are implementing)
 
@@ -532,33 +627,22 @@ later wanted. Do NOT roll a custom engine — this game is content-heavy and nee
 engine scaffolding so effort goes into game content, not tooling.
 
 **Build philosophy: slice first, then grow toward the full vision.** The intended
-end state is the full vision described above (deep roster, grid tactics,
+end state is the full vision described above (deep roster, auto-combat,
 meta-narrative, multiple campaigns). But it must be built slice-first: build the
 smallest playable thing that proves the core loop is fun, then expand in playable
 stages. Never build breadth (regions, roster, art) on top of an unproven core. The
 full vision is the destination; the slice is how we avoid building for months in
 the wrong direction.
 
-**THE VERTICAL SLICE (build this first, before anything else).** The riskiest
-unproven assumption is that grid combat + the ember/flare resource-sacrifice
-economy is fun. Everything rests on it. So the first build is the cheapest thing
-that tests it. Programmer art (rectangles/placeholder sprites), no story, no
-polish:
-- One squad of a few units with classic stats (attack, stamina, speed, health)
-  and 3 roles (backline ranged / mid skirmisher / frontline tank).
-- A compact combat grid (Into-the-Breach-sized), turn order by Speed, limited
-  movement per turn, simple flanking, no terrain yet.
-- The ember/Charge economy in-fight: abilities cost stored light; Charge drains
-  from mist exposure.
-- The flare mechanic (three-rung ladder: embers → recoverable health → max
-  health/aging).
-- A few enemy types (start with 3–4 distinct behaviors, not stat clones).
-- A tiny run: 3–4 travel nodes with mist draining Charge, plus one town (refuel
-  Charge at a tithe cost, maybe one recruit/item), and the sense of something
-  advancing behind you.
+**THE V2 SLICE.** **[Proposed]** Two things are unproven, and each can be tested
+on its own with placeholder art:
+- **Combat:** one squad against a few enemy behaviors in pausable auto-combat,
+  with the basic commands, class skills, and ember spending. Question: is stepping in fun?
+- **Map:** one region of about 15 nodes with the three road types, day and night,
+  and shades in pursuit. Question: is trading light for time fun?
 
-Goal: play it and feel whether the core loop grips. If yes, expand. If no, fix the
-core before building anything else.
+Skill trees, weight, specialists, and bosses come after both are fun.
+See [ROADMAP.md](ROADMAP.md).
 
 **Architecture principles** (decide at build time, but hold to these):
 - **Data-driven content, NOT hard-coded.** Enemies, abilities, events, towns, and
@@ -567,7 +651,7 @@ core before building anything else.
   writing new code each time. This single choice decides whether content authoring
   is pleasant or agony.
 - **A "run" is a data structure.** Represent a run's state (roster,
-  embers/Charge, position on the node map, resources) as serializable data, so
+  embers, position on the node map, resources) as serializable data, so
   runs, permadeath, and meta-progression are clean to reason about.
 - **Separate combat, map/travel, town, and meta-progression** as distinct systems
   that share the run state, rather than one tangled loop.
@@ -580,18 +664,31 @@ then hand-cleaned. Chosen for producibility at volume (deep roster +
 heavy enemy variety), per this section's original mandate. Full spec, palette,
 and pipeline: `docs/ART_STYLE.md`. See §14.
 
-**Anti-boredom priority when expanding combat (from §6b).** Enemy variety first →
-resource-cost depth second → synergy-over-numbers third → gear/levels last. Do not
-lean on leveling/gear to keep combat fresh; lean on enemy behaviors and the
-resource economy.
-
 **Scope warning.** This is honestly a multi-year project at full scope. That is
 fine, but it makes slice-first non-negotiable. Every stage should be playable.
 Scope, not idea quality, is what kills projects like this.
 
 ## 14. Canon Decisions (locked)
 
-Design decisions resolving items from §12. Most recent first.
+Most recent first. Where entries conflict, the newer one wins.
+
+### 2026-12-19 — version 2 fork
+
+- **World:** pale white sun behind cloud and mist, grey visible days, true dark
+  nights. Replaces "the sun is gone" (§1).
+- **Map:** FTL-style branching nodes with dark zones. Replaces free-roam (§6).
+- **Pursuer:** shades, as elite enemies. Replaces hunters (§4b).
+- **Combat:** pausable auto-combat with light commands. Replaces turn-based grid
+  tactics (§6b).
+- **New systems:** tiredness, weight, equipment-based speed (§7); basic skill
+  trees and two-sided traits (§8).
+- **Costs:** class skills use stamina, light uses embers; anyone can flare, kindle,
+  or rekindle (§6b).
+- **Cast:** mostly random ordinary people with classes, plus rare specialists and
+  fixed named characters (§8). Named characters can return after death,
+  unexplained (§5).
+- **Passes:** some sections end at a boss-held pass marked by the corpses of those
+  who failed (§6a).
 
 ### 2026-08-03 — first world-decisions pass
 
@@ -624,6 +721,9 @@ Design decisions resolving items from §12. Most recent first.
   `docs/ART_STYLE.md`. Placeholder rectangles remain until real sprites exist.
 
 ### 2026-08-05 — run-length target
+
+> v2 note: shorter fights probably bring this down to about 40-60 minutes
+> **[Proposed]**. The reasoning below was written for turn-based combat.
 
 - **A full winning run targets ~60–90 minutes.** Genre calibration: longer than
   Hades (~30 min, deliberately short for its meta), near Slay the Spire (~1–1.5h),

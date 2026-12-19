@@ -3,6 +3,11 @@
 A 2D desktop game built with the [Godot Engine](https://godotengine.org/) (4.x),
 targeting a Steam release.
 
+> **Version 2 is in design.** The design has moved to a node map and pausable
+> auto-combat (see [docs/GAME_BIBLE.md](docs/GAME_BIBLE.md)), but no v2 code
+> exists yet: everything below describes the v1 game, which is still what runs.
+> Version 1 is preserved on the `v1` branch.
+
 ## Requirements
 
 - Godot Engine 4.x (standard / GDScript build — the non-.NET download)
