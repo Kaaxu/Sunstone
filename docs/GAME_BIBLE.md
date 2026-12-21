@@ -52,10 +52,10 @@ That stays sealed and leaks through the world.
 - **The advancing dark = the doom arriving.** As the Heartstone fails, the mist
   surges inward, consuming settlements behind you. Stakes made visible, not a
   random fog.
-- **The shades = the pursuer.** **[Decided]** Elite enemies that hunt the
-  messengers across the map. This is the FTL "Rebel fleet". **[Proposed]** The
-  faction that set the trap is the one sending them, to stop the warning reaching
-  the King. The mist is the terrain; the shades are the chase.
+- **The shades = the pursuer.** **[Decided]** Ancient mist spirits (§4b) that
+  hunt the messengers across the map. This is the FTL "Rebel fleet". Whether the
+  faction that set the trap commands them is open (§12). The mist is the
+  terrain; the shades are the chase.
 
 On the message itself (the Goradel lesson): keep the message PLAIN. Its grandeur
 comes from cost, dramatic irony, and total consequence, not from elaborate
@@ -101,9 +101,50 @@ resource.
 The kingdom's greatest enemy is not an army. It is the slow disappearance of the
 world.
 
+**Things live in the mist.** **[Decided]** Old, hungry spirits with no bodies of
+their own. A person's inner light keeps them out; when it fails, one gets in and
+wears them. See §4b.
+
 Open threads:
-- What is the mist: natural, magical, or alive? Has it always existed?
+- Where do the spirits come from, and has the mist always held them?
 - Is it growing stronger, or are the sunstones weakening? (Answer: both, see §3.)
+
+### 1b. The Two Nations
+
+**[Decided]** Two peoples, forced to live and fight side by side.
+
+- **Solenne** (the Sunlands): a medieval kingdom of knights, men-at-arms,
+  heraldry, sunstones, the tithe, the King, and the faith of the sun.
+- **The eastern nation** (name open): a samurai-like people. **Their sun went out
+  generations ago.** Their Heartstone failed, their homeland was lost to the mist,
+  and the survivors fled west. Solenne took them in, but as sworn swords and
+  second-class subjects rather than equals. Knights and eastern swordsmen fight
+  together and do not fully trust each other.
+
+They have watched this happen before. Solenne's crisis is the eastern nation's
+history repeating, and they know it.
+
+### 1c. History
+
+**[Decided]** History matters and should be developed. **[Proposed]** Outline:
+
+1. **The first sun:** both nations have Heartstones and live as rivals.
+2. **The eastern fall:** their stone fails, their land is lost to the mist, and
+   refugees flee to Solenne.
+3. **Now:** Solenne's Heartstone is failing the same way, while the King rides out
+   into a trap.
+
+Open: why the eastern stone failed, and whether it was the same cause now
+threatening Solenne.
+
+### 1d. Naming Conventions
+
+**[Decided]**
+- **Solenne:** French and Latin roots, with sun and dawn themes (Solenne, Meridia,
+  Aurel, Dawnhold). Common folk get plainer English-style names.
+- **The eastern nation:** Japanese-inspired sounds, but no real Japanese words, so
+  it reads as its own place. **[Proposed]** Long names that carry ancestors in
+  them, against Solenne's short ones.
 
 ## 2. Sunstones & The Death Economy
 
@@ -154,6 +195,12 @@ built around rung 3 — they age visibly as they flare.
 - **Sunblessed** — the powered.
 - **Capital name** — still open (candidate: "Sunstone").
 
+**The faith of the sun.** **[Decided]** Solenne's religion ("belief" is its word,
+§14). It treats the tithe as holy and the sunblessed as chosen. It also keeps the
+**Last Light**: a rite for someone who has turned or is turning. A priest, or a
+friend, speaks the person's name one last time and ends them, so the spirit does
+not keep their body.
+
 Open threads:
 - Is becoming sunblessed random, or can it be sought?
 - Are sunblessed respected, feared, or controlled? Who runs the tithe system?
@@ -201,38 +248,59 @@ and good ending fuel.)
 
 ### 4b. Enemies & The Dark Force
 
-Current direction: a split. The mist naturally produces monsters as environmental
-threat, no backstory required — these are the bread-and-butter combat encounters.
-Story weight and motivation are concentrated in one antagonist faction (the hand
-behind the sabotage and the King's trap) rather than spread thin across many
-half-explained enemies. One well-motivated antagonist beats ten sympathetic
-monster types.
+**[Decided]** The monsters are **spirits from the mist that take people over.**
+They are enemies, plainly: scary, monstrous, evil-spirit horror. No sympathetic
+reveal planned.
 
-Deliberately NOT tied to the tithe. The tithe stays morally neutral — a real
-bargain that keeps people alive, not a secret crime. When enemy motivation does
-get developed, it should come from elsewhere (competition for a shrinking lit
-world, a rival survival strategy, or belief that the kingdom has it backwards) so
-the tithe keeps its ambiguity.
+**How it happens.** Everyone's inner light keeps the spirits out. When it fails,
+from exposure, exhaustion, grief, or no reason at all, a spirit gets in and wears
+the person. What comes out is not them; it only uses them.
 
-Monster design hook: since the mist saps vitality, its creatures can feed on
-strength and vitality rather than simply tearing prey apart. That gives them a
-combat identity tied directly to the setting.
+**Random turnings.** **[Decided]** Anyone can be taken at any time, even inside a
+town in full light. It happens more often as the Heartstone fails, so the world
+visibly gets worse. This is the core tragedy: a baker at dawn, a child at a
+wedding. **[Proposed]**
+- In towns, someone sometimes turns while you are there, and that is the fight.
+- In your squad it is rare and usually comes with a warning (someone going quiet,
+  staring into the mist), with a chance to act or give the Last Light yourself.
+- If the Heartstone fails completely, everyone turns.
 
-Parked (promote a monster into a faction later if a good idea shows up):
-- Who exactly the antagonist faction is remains open.
-- Do any monsters have hidden origins worth revealing?
+**What makes them scary.**
+- **They look right at first:** too still, a head turned too far.
+- **They use the person's voice:** calling names, crying for help, repeating the
+  last thing the person said.
+- **They break the body:** the longer a spirit wears someone, the less human they
+  look.
+- **They hate light:** embers flicker near them, and they go for your light first.
 
-**Enemy tiers (v2).**
-- **Mist-beasts**: the ordinary monsters described above.
-- **Shades** **[Decided]**: elites that hunt you across the map. **[Proposed]** A
-  small set of distinct, named shades rather than a faceless pack, each breaking a
-  normal combat rule (ignores the front line, snuffs out embers). They barely move
-  by day and gain ground fast at night. Being caught means an elite fight, not an
-  instant loss.
-- **Pass bosses** **[Decided]**: something holds the pass at the end of certain
-  regions (§6). **[Proposed]** These can be the named shades themselves: one hunts
-  you through the region, then makes its stand at the pass, wounded if you already
-  hurt it on the road.
+**Enemy stages.**
+1. **The Turned:** just taken, still nearly human. The most unsettling to fight.
+2. **The Worn:** worn for a long time; twisted, fast, clearly monstrous. The
+   everyday enemies.
+3. **Shades:** ancient spirits that have worn and discarded many bodies; mostly
+   shadow, with scraps of old armor and old voices. The elites that hunt you.
+
+What someone was shapes what they become: a turned knight keeps the armor, a
+turned archer still shoots, wrongly. **[Proposed]** Spirits can also wear
+animals; those are the mist-beasts.
+
+**The antagonist faction.** Someone still set the trap and is sabotaging the
+sunstones (§3). Who they are is open, and so is whether they command the spirits.
+**Dropped ideas** (do not use): the villains being people left behind in the
+eastern homeland; the mist erasing memory.
+
+**The tithe stays morally neutral:** a real bargain that keeps people alive, not a
+secret crime. Enemy motivation must come from elsewhere.
+
+**[Proposed] Shades as hunters.** A small set of distinct, named shades rather
+than a faceless pack, each breaking a normal combat rule (ignores the front line,
+snuffs out embers). They barely move by day and gain ground fast at night. Being
+caught means an elite fight, not an instant loss.
+
+**Pass bosses.** **[Decided]** Something holds the pass at the end of certain
+regions (§6a). **[Proposed]** These can be named shades: one hunts you through
+the region, then makes its stand at the pass, wounded if you already hurt it on
+the road.
 
 Naming note: v1 has an ordinary enemy called the Shade Stalker. Rename it when
 shades are built, so "shade" always means an elite.
@@ -644,6 +712,9 @@ cozy. See §14.
 
 **New in v2:**
 - Horses and drakes (§6d): adopt, rework, or drop?
+- The eastern nation's name, and why its sun went out (§1b, §1c).
+- Does the eastern nation have its own powers, and what powers them?
+- Who is the antagonist faction, and do they command the spirits (§4b)?
 - Do roads go dark during a run as the shades advance?
 - Can you spend an ember to scout a dark node?
 - Is the first pass boss one of the named shades, or its own thing?
@@ -714,6 +785,16 @@ Scope, not idea quality, is what kills projects like this.
 ## 14. Canon Decisions (locked)
 
 Most recent first. Where entries conflict, the newer one wins.
+
+### 2026-12-21 — the world: spirits and two nations
+
+- **Enemies** are mist spirits that take people over: the Turned, the Worn, and
+  Shades. Plainly enemies, horror in tone (§4b).
+- **Random turnings:** anyone can be taken, more often as the Heartstone fails.
+- **Two nations:** Solenne's knights and an eastern samurai-like people whose sun
+  went out generations ago (§1b). History matters (§1c).
+- **Faith of the sun** with the Last Light rite (§2). **Naming** conventions (§1d).
+- **Dropped:** memory loss; the villains being people left behind.
 
 ### 2026-12-21 — nights and animals
 

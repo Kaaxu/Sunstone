@@ -19,6 +19,10 @@ volume for a deep roster and heavy enemy variety (Bible §13). See §14 canon.
 - **Bleak world, defiant heart.** Cold, desaturated world; warm golden light is
   precious and rare. The core visual is *warm light against cold dark* — lean on
   that contrast everywhere.
+- **Enemies (v2).** Mist spirits wearing people: the Turned look nearly human
+  but wrong; the Worn are twisted and monstrous; shades are mostly shadow with
+  scraps of armor. Two peoples on the player's side: Solenne's knights and an
+  eastern, samurai-like nation (Bible §1b, §4b).
 - **Two lights (v2).** Day is a pale white sun behind cloud: grey, misty, and
   visible, so the overworld has things to look at. Night is true dark, seen only
   by firelight and sunstones. The palette below was built for the dark; daytime
