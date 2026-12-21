@@ -290,7 +290,8 @@ squad's load (§7). At night every road is dark and costs embers. Each dusk asks
 - **Push on:** keep your lead; spend more embers and get more tired.
 - **Reach a town:** rest safely, if the day was planned well enough.
 
-Whether night travel is a desperate gamble or a normal option is open (§12).
+**[Decided]** Night travel is a gamble, for when a shade is close or the goal is
+near. Camping is the normal way to end a day, and people need rest (§6c).
 
 ### 6a. The Passes
 
@@ -363,6 +364,48 @@ powers expensive and the choice loud.
    differently depending on the state of the run.
 3. **Squad makeup:** classes, traits, and skills that change behavior.
 4. **Gear as a trade-off** (§7), never a +1 treadmill.
+
+### 6c. Camping
+
+**[Decided]** Camping is part of the game: characters need to rest.
+
+**[Proposed]** Two choices each night:
+
+| Fire | Embers | Rest | Risk |
+|---|---|---|---|
+| None | 0 | Poor | Hard to find, but you are in true dark |
+| Small | 1 | Decent | Some |
+| Large | 3 | Full | Keeps mist-beasts off; shades see it for miles |
+
+Each person then gets one job: **sleep** (recover the most), **keep watch**
+(prevents an ambush), **tend** someone's wounds, or **train** (pick a skill). With
+3-5 people not everything gets covered. Camp is also the place for small moments
+between characters.
+
+### 6d. Animals (parked)
+
+Liked, but not settled. Don't build on these yet.
+
+- **No insects anywhere in the game.** **[Decided]** Birds, mammals, crustaceans,
+  and reptiles are fine; fish are a maybe.
+- **Horses:** nearly gone. The grass is dying, so horses starve; the few left
+  belong to the Crown and most rode out with the King. This would explain why
+  messengers go on foot and why no one can catch him. A dead horse on the road
+  means someone important came this way.
+  - Knock-on if adopted: "riders" becomes "runners" or "messengers", and Cavalry
+    becomes a very late, prestigious unlock.
+- **Drakes, the pack animal:** cold-blooded land reptiles. Worse than horses (slow,
+  sluggish in the cold, near-torpid at night) but survived because they barely
+  need to eat. Unique to this world, and not a copy of Stormlight's chull.
+  - **The basker:** a cart-sized lizard with a back sail it turns toward the pale
+    sun. Hauls heavy gear (4 hops a day, never 5); an ember gives it a short burst;
+    keeping it awake at night costs an extra ember per hop; it needs the campfire;
+    with an ember tied to it, it can be sent off as a decoy for the shades.
+  - Family: small two-legged **runners**; wild drakes that lie still as rocks
+    until warmth wakes them; "dragon" kept for one huge sleeper in a mountain
+    pass, a possible boss.
+- **Other candidates** from the animal list: mist ray (manta gliding in thick
+  mist), giant mole or badger, giant sloth.
 
 ## 7. Resources & The Core Meters
 
@@ -600,7 +643,7 @@ cozy. See §14.
 ## 12. Open Questions (parking lot) — DO NOT invent answers
 
 **New in v2:**
-- Is night travel a desperate gamble or a normal option? (Leaning: gamble.)
+- Horses and drakes (§6d): adopt, rework, or drop?
 - Do roads go dark during a run as the shades advance?
 - Can you spend an ember to scout a dark node?
 - Is the first pass boss one of the named shades, or its own thing?
@@ -671,6 +714,12 @@ Scope, not idea quality, is what kills projects like this.
 ## 14. Canon Decisions (locked)
 
 Most recent first. Where entries conflict, the newer one wins.
+
+### 2026-12-21 — nights and animals
+
+- **Nights:** travel after dark is a gamble; camping and rest are part of the game
+  (§6, §6c).
+- **No insects** anywhere in the game (§6d).
 
 ### 2026-12-19 — version 2 fork
 
